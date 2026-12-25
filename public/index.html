@@ -14,7 +14,7 @@
     <header class="top">
       <p class="brand"><img src="icon.svg" alt="" width="28" height="28" /><span>rag-backend</span></p>
       <button class="quiet" data-open-how type="button">How it works</button>
-      <a class="button quiet" href="/lessons">Lessons</a>
+      <a class="button quiet" href="lessons">Lessons</a>
       <button class="quiet square" id="theme" type="button" aria-label="Switch between light and dark">
         <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" /><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" /></svg>
       </button>
@@ -23,6 +23,13 @@
     <main>
       <section class="library" aria-labelledby="library-title">
         <h2 id="library-title">Your documents</h2>
+
+        <div class="visit" id="visit" hidden>
+          <strong>You’re in the online version</strong>
+          <p>No server and no models in here, just files. We asked these questions on a laptop and kept what the model wrote, mistakes included.</p>
+          <p>To ask your own documents, get the whole program. It’s free, and it can run without the internet too.</p>
+          <a class="button" href="https://github.com/thevladdo/rag-backend#start">Get the program</a>
+        </div>
 
         <label class="drop" id="drop">
           <input type="file" id="files" multiple accept=".md,.markdown,.txt,.pdf,.docx,.pptx,.xlsx,.html,.htm" />
@@ -64,6 +71,7 @@
           <label for="question" class="hidden">Your question</label>
           <textarea id="question" rows="1" placeholder="Ask your documents something" required></textarea>
           <button type="submit" id="send">Ask</button>
+          <div class="asked" id="asked" role="group" aria-label="Recorded questions" hidden></div>
 
           <fieldset class="strategies" id="strategies">
             <legend class="hidden">How to look for the answer</legend>

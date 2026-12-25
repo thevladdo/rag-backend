@@ -1,8 +1,17 @@
+export const still = matchMedia('(prefers-reduced-motion: reduce)');
+
 /** Text goes in as text and never as HTML, because it comes from files and models. */
 export function el(tag, { on = {}, ...properties } = {}, ...children) {
   const element = Object.assign(document.createElement(tag), properties);
   for (const [event, listener] of Object.entries(on)) element.addEventListener(event, listener);
   element.append(...children.filter((child) => child !== null));
+  return element;
+}
+
+export function svg(tag, attributes = {}, text) {
+  const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+  if (text !== undefined) element.textContent = text;
   return element;
 }
 
@@ -28,6 +37,11 @@ export function dial(name, [min, max], value, onChange) {
   });
   paint();
   return el('label', {}, el('span', {}, label, output), input, el('small', { textContent: help }));
+}
+
+export function switcher(label, checked, onChange) {
+  const input = el('input', { type: 'checkbox', checked, on: { change: () => onChange(input.checked) } });
+  return el('label', { className: 'switch' }, input, el('i'), label);
 }
 
 const ordinals = new Intl.PluralRules('en', { type: 'ordinal' });
@@ -90,7 +104,47 @@ export function format(answer, { onCite, onFocus }) {
   }
 }
 
+/** Brings elements in one after the other, from below. */
+export function rise(elements, delay = 0, step = 70) {
+  if (still.matches) return;
+  elements.forEach((element, i) =>
+    element.animate([{ opacity: 0, translate: '0 24px' }, { opacity: 1, translate: '0 0' }], {
+      duration: 620, delay: delay + i * step, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards',
+    }),
+  );
+}
+
+/** A handful of dots jump out of an element: the same dots as on the map. */
+export function burst(element) {
+  if (still.matches) return;
+  const { left, top, width, height } = element.getBoundingClientRect();
+  for (let i = 0; i < 14; i++) {
+    const angle = (i / 14) * Math.PI * 2;
+    const dot = el('i', { className: 'spark', ariaHidden: 'true' });
+    dot.style.cssText = `left:${left + width / 2}px;top:${top + height / 2}px;background:var(--${i % 3 ? 'meaning' : 'words'})`;
+    document.body.append(dot);
+    const [x, y] = [Math.cos(angle) * (width / 2), Math.sin(angle) * (height / 2)];
+    const reach = 1.35 + (i % 4) * 0.22;
+    dot.animate([{ translate: `${x}px ${y}px`, scale: 1 }, { translate: `${x * reach}px ${y * reach * 1.7}px`, scale: 0 }], {
+      duration: 620 + (i % 5) * 70, easing: 'cubic-bezier(.1,.7,.3,1)',
+    }).onfinish = () => dot.remove();
+  }
+}
+
+/** Writes a text into a field a few letters at a time. A new call on the same field takes over. */
+export async function typeIn(field, text) {
+  field.typing = text;
+  if (!still.matches) {
+    for (let i = 0; i < text.length && field.typing === text; i += 2) {
+      field.value = text.slice(0, i);
+      await new Promise((resolve) => setTimeout(resolve, 18));
+    }
+  }
+  if (field.typing === text) field.value = text;
+}
+
 export function revealWords(text, delay = 0) {
+  if (still.matches) return;
   const words = text.querySelectorAll('span, strong, button');
   const step = Math.min(18, 900 / words.length);
   words.forEach((word, i) =>

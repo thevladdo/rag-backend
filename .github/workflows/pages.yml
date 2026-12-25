@@ -1,0 +1,37 @@
+# Publishes the online version: the lessons, and the page with recorded answers.
+# It needs Settings > Pages > Source set to "GitHub Actions", once.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+    paths: [public/**, docs/**, server/**, eval/score.js, scripts/build-site.js, .github/workflows/pages.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency: pages
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run site
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: publish
+        uses: actions/deploy-pages@v5

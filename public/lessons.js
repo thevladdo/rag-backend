@@ -2,12 +2,16 @@
 // <!-- play: name -->. Everything under shared/ is the server's own code, and nothing here
 // calls a model.
 
-import { rankingDemo } from './ranking.js';
 import { chunkMarkdown } from './shared/chunk.js';
 import { checkAnswer } from './shared/grounding.js';
 import { score } from './shared/score.js';
 import { tokenize, wordWeights } from './shared/words.js';
-import { dial, el, ordinal, passageCard } from './view.js';
+import { caseGame, hiddenGame, hostileGame, nextGame } from './games.js';
+import { withGuess } from './guess.js';
+import { faultLab } from './lab.js';
+import { rankingDemo } from './ranking.js';
+import { dial, el, ordinal, passageCard, svg, switcher } from './view.js';
+import { walkGame } from './walk.js';
 
 const say = () => el('p', { className: 'verdict', role: 'status' });
 const dials = (...children) => el('div', { className: 'dials' }, ...children);
@@ -15,11 +19,6 @@ const count = (n, one, many = `${one}s`) => `${Math.round(n).toLocaleString('en'
 
 function field(label, input) {
   return el('label', { className: 'field-block' }, el('span', { textContent: label }), input);
-}
-
-function toggle(label, checked, onChange) {
-  const input = el('input', { type: 'checkbox', checked, on: { change: () => onChange(input.checked) } });
-  return el('label', { className: 'switch' }, input, el('i'), label);
 }
 
 /** Splits a text into words and marks the ones that `isMarked` accepts. */
@@ -80,7 +79,6 @@ function bar(label, share, value = `${Math.round(share * 100)}%`) {
 
 /* Lesson 2 */
 
-const SVG = 'http://www.w3.org/2000/svg';
 const TOPICS = [
   ['The library closes at 21:00.', 12],
   ['Seats in the reading room.', 44],
@@ -89,10 +87,7 @@ const TOPICS = [
 ];
 
 function meaning() {
-  const drawing = document.createElementNS(SVG, 'svg');
-  drawing.setAttribute('viewBox', '-150 -120 300 240');
-  drawing.setAttribute('class', 'compass');
-  drawing.setAttribute('aria-hidden', 'true');
+  const drawing = svg('svg', { viewBox: '-150 -120 300 240', class: 'compass', 'aria-hidden': 'true' });
   const list = el('ol', { className: 'bars' });
 
   const update = (angle) => {
@@ -105,19 +100,9 @@ function meaning() {
 }
 
 function arrow(degrees, label, kind) {
-  const group = document.createElementNS(SVG, 'g');
-  group.setAttribute('class', kind);
+  const group = svg('g', { class: kind });
   const [x, y] = [Math.cos((degrees * Math.PI) / 180), -Math.sin((degrees * Math.PI) / 180)];
-  for (const [tag, attributes, text] of [
-    ['line', { x2: x * 84, y2: y * 84 }],
-    ['circle', { cx: x * 98, cy: y * 98, r: 13 }],
-    ['text', { x: x * 98, y: y * 98 + 4.5, 'text-anchor': 'middle' }, label],
-  ]) {
-    const element = document.createElementNS(SVG, tag);
-    for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
-    if (text) element.textContent = text;
-    group.append(element);
-  }
+  group.append(svg('line', { x2: x * 84, y2: y * 84 }), svg('circle', { cx: x * 98, cy: y * 98, r: 13 }), svg('text', { x: x * 98, y: y * 98 + 4.5, 'text-anchor': 'middle' }, label));
   return group;
 }
 
@@ -202,7 +187,7 @@ function context() {
   update();
   return [
     el('p', { className: 'bubble', textContent: QUESTION }),
-    el('div', { className: 'row' }, toggle('File name and headings', false, turn('headings')), toggle('Line written by a model', false, turn('line'))),
+    el('div', { className: 'row' }, switcher('File name and headings', false, turn('headings')), switcher('Line written by a model', false, turn('line'))),
     cards,
     verdict,
   ];
@@ -336,6 +321,6 @@ function luck() {
   ];
 }
 
-const plays = { cut, meaning, words, ranking: rankingDemo, context, cost, check, metrics, luck };
+const plays = { cut, meaning, words, ranking: rankingDemo, context, cost, check, metrics, luck, next: nextGame, walk: walkGame, hidden: hiddenGame, hostile: hostileGame, cases: caseGame, faults: faultLab };
 
-for (const place of document.querySelectorAll('[data-play]')) place.append(...plays[place.dataset.play]());
+for (const place of document.querySelectorAll('[data-play]')) withGuess(place, place.dataset.play, plays[place.dataset.play]);

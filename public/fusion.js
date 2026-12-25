@@ -1,7 +1,8 @@
 // Left, the ranking by meaning. Right, the one by exact words. In the middle, the passages the
 // model has read. A line on both sides means that both searches found the passage.
 
-const SVG = 'http://www.w3.org/2000/svg';
+import { still as reduced, svg as make } from './view.js';
+
 const BOX = { width: 640, height: 440, top: 34, bottom: 14 };
 const SIDES = {
   dense: { x: 96, edge: -1, title: 'Meaning' },
@@ -12,7 +13,7 @@ const SIDES = {
 export function drawFusion(passages, positions, animate = true) {
   const svg = make('svg', { viewBox: `0 0 ${BOX.width} ${BOX.height}`, class: 'fusion', role: 'img' });
   svg.append(make('title', {}, 'The place of each chunk in the two rankings, and in the final one'));
-  const still = !animate || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const still = !animate || reduced.matches;
   const room = BOX.height - BOX.top - BOX.bottom;
   const rankY = (rank) => BOX.top + ((rank - 0.5) / positions) * room;
   const slotY = (slot) => BOX.top + ((slot + 0.5) / passages.length) * room;
@@ -63,11 +64,4 @@ export function drawFusion(passages, positions, animate = true) {
     svg.append(group);
   });
   return svg;
-}
-
-function make(tag, attributes, text) {
-  const element = document.createElementNS(SVG, tag);
-  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
-  if (text !== undefined) element.textContent = text;
-  return element;
 }

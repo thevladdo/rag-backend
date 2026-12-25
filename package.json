@@ -16,6 +16,8 @@
     "dev": "node --watch --env-file-if-exists=.env server/index.js",
     "ingest": "node --env-file-if-exists=.env scripts/ingest.js",
     "eval": "node --env-file-if-exists=.env eval/run.js",
+    "site": "node scripts/build-site.js",
+    "record": "node --env-file-if-exists=.env scripts/record.js",
     "test": "node --test \"test/*.test.js\"",
     "test:integration": "node --test \"test/integration/*.test.js\""
   },

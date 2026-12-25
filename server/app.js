@@ -3,7 +3,7 @@ import express from 'express';
 import multer from 'multer';
 import { config, retrievalLimits } from './config.js';
 import { UserError } from './errors.js';
-import { renderLesson } from './lessons.js';
+import { renderLesson, SHARED } from './lessons.js';
 import { answerQuestion, STRATEGIES } from './rag/answer.js';
 import { fileToMarkdown, urlToMarkdown } from './rag/extract.js';
 import { ingestDocument } from './rag/ingest.js';
@@ -24,9 +24,7 @@ app.use((req, res, next) => {
 app.use(express.json());
 app.use(express.static(path.join(import.meta.dirname, '../public')));
 
-// The tour and the lessons run the program's own code in the browser, so what you play with is
-// what the server does.
-for (const file of ['server/rag/chunk.js', 'server/rag/words.js', 'server/rag/fuse.js', 'server/rag/grounding.js', 'eval/score.js']) {
+for (const file of SHARED) {
   app.get(`/shared/${path.basename(file)}`, (req, res) => res.sendFile(path.join(import.meta.dirname, '..', file)));
 }
 

@@ -1,0 +1,158 @@
+{
+ "model": "qwen3.5:4b",
+ "known": {
+  "sentence": "The capital of Italy is the city of",
+  "words": [
+   {
+    "word": "Rome",
+    "p": 0.7248
+   },
+   {
+    "word": "A",
+    "p": 0.0283
+   },
+   {
+    "word": "Roma",
+    "p": 0.0045
+   }
+  ]
+ },
+ "invented": {
+  "sentence": "The Corvina Library, at the University of Montelume, on Fridays closes at",
+  "words": [
+   {
+    "word": "18",
+    "p": 0.0594
+   },
+   {
+    "word": "17",
+    "p": 0.0591
+   },
+   {
+    "word": "16",
+    "p": 0.052
+   },
+   {
+    "word": "19",
+    "p": 0.0518
+   },
+   {
+    "word": "15",
+    "p": 0.0468
+   },
+   {
+    "word": "14",
+    "p": 0.0465
+   },
+   {
+    "word": "13",
+    "p": 0.0459
+   },
+   {
+    "word": "12",
+    "p": 0.0458
+   },
+   {
+    "word": "20",
+    "p": 0.0359
+   },
+   {
+    "word": "5",
+    "p": 0.0355
+   },
+   {
+    "word": "1",
+    "p": 0.0353
+   },
+   {
+    "word": "8",
+    "p": 0.0328
+   },
+   {
+    "word": "4",
+    "p": 0.0284
+   },
+   {
+    "word": "6",
+    "p": 0.0281
+   },
+   {
+    "word": "2",
+    "p": 0.0278
+   },
+   {
+    "word": "10",
+    "p": 0.0271
+   }
+  ]
+ },
+ "document": {
+  "sentence": "The Corvina Library, at the University of Montelume, on Fridays closes at",
+  "words": [
+   {
+    "word": "19",
+    "p": 0.7699
+   },
+   {
+    "word": "18",
+    "p": 0.0339
+   },
+   {
+    "word": "17",
+    "p": 0.0263
+   },
+   {
+    "word": "16",
+    "p": 0.0181
+   },
+   {
+    "word": "15",
+    "p": 0.016
+   },
+   {
+    "word": "13",
+    "p": 0.0159
+   },
+   {
+    "word": "14",
+    "p": 0.0141
+   },
+   {
+    "word": "the",
+    "p": 0.01
+   },
+   {
+    "word": "8",
+    "p": 0.0065
+   },
+   {
+    "word": "21",
+    "p": 0.0056
+   },
+   {
+    "word": "10",
+    "p": 0.0056
+   },
+   {
+    "word": "12",
+    "p": 0.0051
+   },
+   {
+    "word": "20",
+    "p": 0.005
+   },
+   {
+    "word": "1",
+    "p": 0.0045
+   },
+   {
+    "word": "09",
+    "p": 0.0041
+   },
+   {
+    "word": "08",
+    "p": 0.0041
+   }
+  ]
+ }
+}

@@ -4,17 +4,23 @@ import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { marked } from 'marked';
 
+// The program's own files that the browser runs too, so what you play with is what the server does.
+export const SHARED = ['server/rag/chunk.js', 'server/rag/words.js', 'server/rag/fuse.js', 'server/rag/grounding.js', 'eval/score.js'];
+
 const DOCS = path.join(import.meta.dirname, '../docs');
 const CODE = 'https://github.com/thevladdo/rag-backend/blob/main/';
 
 const anchor = (text) => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-');
 
-/** Links between files work on GitHub as they are. On the page, lessons and images have an address of ours. */
+/**
+ * Links between files work on GitHub as they are. On the page, lessons and images have an address
+ * of ours. It starts with ../ because the online version does not live at the root of its site.
+ */
 function address(href) {
   if (/^(https?:|#)/.test(href)) return href;
   const file = path.posix.join('docs', href);
-  if (file === 'docs/README.md') return '/lessons';
-  if (file.startsWith('docs/')) return `/lessons/${file.slice(5).replace(/\.md\b/, '')}`;
+  if (file === 'docs/README.md') return '../lessons';
+  if (file.startsWith('docs/')) return `../lessons/${file.slice(5).replace(/\.md\b/, '')}`;
   return CODE + file;
 }
 
@@ -34,7 +40,7 @@ marked.use({
   },
 });
 
-async function readLessons() {
+export async function readLessons() {
   const files = (await readdir(DOCS)).filter((file) => file.endsWith('.md')).sort();
   return Promise.all(
     files.map(async (file) => {
@@ -57,7 +63,7 @@ export async function renderLesson(name) {
     .map((l) => {
       const here = l === lesson;
       const inside = here && sections.length ? `<ul>${sections.map(({ text }) => `<li><a href="#${anchor(text)}">${text}</a></li>`).join('')}</ul>` : '';
-      return `<li><a href="/lessons/${l.name}"${here ? ' aria-current="page"' : ''}>${l.title}</a>${inside}</li>`;
+      return `<li><a href="../lessons/${l.name}"${here ? ' aria-current="page"' : ''}>${l.title}</a>${inside}</li>`;
     });
 
   const page = await readFile(path.join(import.meta.dirname, 'lesson.html'), 'utf8');

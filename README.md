@@ -14,6 +14,7 @@
 </p>
 
 <p align="center">
+  <a href="https://thevladdo.github.io/rag-backend/"><b>Try it online</b></a> &nbsp;·&nbsp;
   <a href="#start"><b>Start in five minutes</b></a> &nbsp;·&nbsp;
   <a href="#a-tour">Tour</a> &nbsp;·&nbsp;
   <a href="#product-decisions">Product decisions</a> &nbsp;·&nbsp;
@@ -25,11 +26,11 @@
 
 RAG stands for retrieval-augmented generation: before a language model answers, the program looks up the relevant passages in your documents and puts them in the prompt.
 
-There are three ways in:
+The [online version](https://thevladdo.github.io/rag-backend/) has the lessons, the games and twelve questions with their recorded answers. There is nothing to install and it works on a phone. To ask about your own documents you need the whole program, and there are three ways in:
 
 - **Use it as an app.** Upload your documents and ask.
 - **Take it apart as code.** About 1,000 lines of plain JavaScript on the server, with no build step and no RAG framework.
-- **Follow it as a course.** [Five lessons](#the-lessons), with things to play with inside the app.
+- **Follow it as a course.** [Ten lessons](#the-lessons) with games, a notebook to hand in and [a kit for teachers](docs/teaching.md).
 
 ## The problem
 
@@ -40,7 +41,7 @@ So the thing to design was the inside, and the answer box came second.
 | Who | What they need | What they find here |
 | --- | --- | --- |
 | **Student** | To see each step happen on a real question | The map, the two rankings and the passages, next to every answer |
-| **Teacher** | Something that runs in class, costs little and can be broken on purpose | Free local models, example documents, exercises, tests that need no API key |
+| **Teacher** | Something that runs in class, costs little and can be broken on purpose | A plan for each lesson, free local models, example documents, exercises, tests that need no API key |
 | **Developer at the first RAG** | To choose values and models with a reason | Sliders for one question, a benchmark for sixty |
 
 ## A tour
@@ -65,7 +66,13 @@ Two searches, two rankings, one result. The chart shows what each search contrib
 
 ![A lesson with an example to play with: turn the question and see which chunk is closest](docs/images/lessons.webp)
 
-The lessons open from the page. Nine of their figures are alive: cut a document of your own, write an answer that fools the checks, watch two identical programs get different scores. They run in your browser and never call a model, so playing costs nothing.
+The lessons open from the page. Fifteen of their figures are games: cut a document of your own, write an answer that fools the checks, look for a sentence hidden in a page. Most of them ask you to guess the result first, and your guesses go into a notebook that you can download.
+
+![The fault lab: a wrong answer, a clue, and eight parts of the program to choose from](docs/images/play-faults.webp)
+
+The last lesson is a lab with eight broken programs. You get a wrong answer and the evidence, name the part that failed, and see it repaired. We broke the real program eight times and recorded what a small model wrote, so the mistakes are its own.
+
+The games run in your browser and never call a model, so playing costs nothing.
 
 ### 5. In the dark, or on a phone
 
@@ -142,7 +149,7 @@ npm run services:all
 
 ### Without a key
 
-[Ollama](https://ollama.com) runs models on your computer, free and offline. The two below take about 4 GB of disk.
+[Ollama](https://ollama.com) runs models on your computer, free and offline. Install it, then download one model that writes and one that turns text into vectors:
 
 ```bash
 ollama pull qwen3.5:4b
@@ -161,6 +168,29 @@ EMBEDDING_MODEL=ollama:embeddinggemma
 ```
 
 Small models follow instructions less reliably. Expect missing citations and wrong turns more often, especially with several searches.
+
+### On a modest computer
+
+A model is a file full of numbers, and to write it has to be loaded in memory whole. The `4b` in the name means 4 billion of them, each compressed to a few bits. So memory decides whether a model runs, and the graphics card decides how fast: without one it still works, but you wait.
+
+As a rule, look at the size of the download and keep about twice that much memory, because the system, the browser and Docker need their part.
+
+| Memory | What to run | Download |
+| --- | --- | --- |
+| 4 GB | The [online version](https://thevladdo.github.io/rag-backend/), or the same lessons on your computer. They need no models, no Docker and no key: `npm install`, `npm start`, and open <http://localhost:5001/lessons> | nothing |
+| 8 GB | `qwen3.5:2b`, or `qwen3.5:0.8b` if it is too slow | 2.7 GB, or 1.2 GB |
+| 16 GB | `qwen3.5:4b` | 3.3 GB |
+| 16 GB and a graphics card with 8 GB, or a Mac with 24 GB | `qwen3.5:9b` | 6.6 GB |
+
+`embeddinggemma` is another 0.6 GB in every case. These are estimates from the size of the files. We measured one case: `qwen3.5:2b` on an Apple M1 Pro from 2021, with the graphics card unused, took two and a half minutes to answer a question. The answer was right and had its citation. An older laptop will be slower.
+
+If that is too slow, there are other ways to study without paying for a new computer:
+
+- **Work on the search alone.** `npm run eval` uses only `embeddinggemma`. You can change how documents are cut and ranked, and measure the effect, without a model that writes.
+- **Borrow a computer.** Ollama can run on a lab machine or on a friend's, and `OLLAMA_BASE_URL` in your `.env` tells the program where it is. On that machine Ollama has to [accept connections from the network](https://docs.ollama.com/faq). It has no password, so do it only on a network you trust.
+- **Pay for what you use.** With the default OpenAI models, a question with one search costs a fraction of a cent at the [prices](https://developers.openai.com/api/docs/pricing) of December 2026.
+
+One limit is easy to miss. With less than 24 GB of video memory, Ollama gives a model a window of 4,000 tokens. That is enough for one search with the default settings. Several searches, reranking and "Read it all" need more: raise the [context length](https://docs.ollama.com/context-length) to 32,000 in the Ollama app, and expect it to take more memory.
 
 ## Under the hood
 
@@ -247,19 +277,24 @@ Only `query` is required. `strategy` is one of `auto`, `direct`, `search`, `agen
 
 ## The lessons
 
-Press **Lessons** in the app, or read them here:
+Read them [online](https://thevladdo.github.io/rag-backend/lessons/), press **Lessons** in the app, or start here:
 
+0. [Why a model invents](docs/0-why-models-invent.md): the odds behind each word, and what a document changes
 1. [Preparing documents](docs/1-preparing-documents.md): turning a file into pieces that still make sense when read alone
 2. [Searching](docs/2-searching.md): by meaning, by exact words, and how to merge the two
 3. [Contextual retrieval](docs/3-contextual-retrieval.md): giving back to a chunk what the cut took away
 4. [Answering](docs/4-answering.md): choosing how much to search, writing the prompt, checking the result
 5. [Measuring](docs/5-measuring.md): finding out if a change made things better, or if you were lucky
+6. [Among millions of chunks](docs/6-among-millions.md): finding the closest one without looking at all of them
+7. [Hostile documents](docs/7-hostile-documents.md): what happens when a file gives orders to the model
+8. [When RAG is not needed](docs/8-when-not-to-use-rag.md): six cases, and a simpler answer for most of them
+9. [The fault lab](docs/9-fault-lab.md): eight broken programs, and how to find the part
 
 Each one ends with exercises. There is also a [glossary](docs/glossary.md).
 
 ### In class
 
-A possible plan is one lesson per session, starting with the tour on the page, and a final project where each group brings its own documents and writes its own questions for the benchmark.
+[For teachers](docs/teaching.md) has a 90-minute plan for each lesson, the points where students get stuck, a question to discuss and what to hand in. Guesses and notes stay in the notebook of each student's browser, and one button turns them into a file. For a final project, each group can bring its own documents and write its own questions for the benchmark.
 
 The unit tests need nothing but Node, and the integration tests use a real database with invented models, so a class can change the code and check it without spending anything:
 
@@ -274,6 +309,8 @@ npm run test:integration
 ## Before you put it online
 
 This is a project for learning on your own computer. The server listens on `127.0.0.1` because it has no login: whoever reaches it can read and delete the documents, and spend your API credit. To publish it you would need at least accounts, rate limits and HTTPS.
+
+The online version is a different thing: a folder of files, with no server, no model and no key. `npm run site` builds it in `site/`, and [a workflow](.github/workflows/pages.yml) publishes it on GitHub Pages at every push. In a copy of this repository, choose "GitHub Actions" once under Settings > Pages. The recorded answers come from `npm run record`, which needs Qdrant and Ollama.
 
 Your documents stay on your computer, in Qdrant, but the text of the chunks goes to the provider of the models you choose. With Ollama nothing leaves.
 

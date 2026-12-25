@@ -107,4 +107,4 @@ Write the questions before looking at the documents, or ask someone who has not 
 4. Grade twenty answers by hand as right, partial or wrong. Then ask a model to grade them with the same criteria. How often do you agree?
 5. In the last game, find the smallest benchmark in which two identical versions stay within five points of each other nine times out of ten.
 
-Back to the [lessons](README.md)
+Next: [6. Among millions of chunks](6-among-millions.md)
