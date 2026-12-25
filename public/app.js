@@ -277,8 +277,9 @@ function showResult({ answer, strategy, searches, passages, checks, lost = [] },
   }
   const before = live ? places() : new Map();
   $('result').replaceChildren(...blocks);
+  $('result').hidden = false;
   if (live) slide(before);
-  else reveal(text, blocks.slice(1));
+  else reveal(text, ...blocks);
 }
 
 const cards = () => [...$('result').querySelectorAll('.passage')];
@@ -307,14 +308,36 @@ function goTo(number) {
   focusOn(number);
 }
 
-function reveal(text, sections) {
+/** The answer first, then the rest one piece at a time. Each piece waits until you can see it. */
+function reveal(text, answer, ...sections) {
   if (still.matches) return;
+  rise([answer]);
   revealWords(text);
-  sections.forEach((section, i) =>
-    section.animate([{ opacity: 0, translate: '0 28px' }, { opacity: 1, translate: '0 0' }], {
-      duration: 650, delay: 200 + i * 120, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards',
-    }),
+  rise([...answer.children].slice(1), 650, 120);
+
+  let turn = performance.now() + 800; // when the next piece comes in
+  const waiting = new Map();
+  const seen = new IntersectionObserver(
+    (entries) =>
+      entries
+        .filter(({ isIntersecting }) => isIntersecting)
+        .forEach(({ target }) => {
+          seen.unobserve(target);
+          const now = performance.now();
+          turn = Math.max(now, Math.min(turn + 130, now + 2000)); // one queue, but never a long one for who scrolls fast
+          setTimeout(() => waiting.get(target).forEach((animation) => animation.play()), turn - now);
+        }),
+    { rootMargin: '0px 0px -8% 0px' },
   );
+  for (const piece of sections.flatMap((section) => [section, ...section.children])) {
+    const lines = piece.matches('.fusion') ? piece.getAnimations({ subtree: true }) : []; // the chart draws itself
+    const entrance = piece.animate([{ opacity: 0, translate: '0 28px', scale: 0.97 }, { opacity: 1, translate: '0 0', scale: 1 }], {
+      duration: 650, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards',
+    });
+    waiting.set(piece, [entrance, ...lines]);
+    for (const animation of waiting.get(piece)) animation.pause();
+    seen.observe(piece);
+  }
 }
 
 function countTo(element, value) {
