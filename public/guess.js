@@ -2,7 +2,7 @@
 // remember a result better when they have bet on it, and even better when they lost.
 
 import { recall, write } from './notebook.js';
-import { burst, el, rise, still, typeIn } from './view.js';
+import { burst, el, rise, still, svg, typeIn } from './view.js';
 
 /**
  * right   index of the right option
@@ -103,16 +103,58 @@ async function sweep(play, index, to) {
   }
 }
 
+/**
+ * The label on top of a game that says it is time to play. It calls each time it comes into view,
+ * until the student takes it up. Returns the function that makes it stop, with new words if any.
+ */
+function callToPlay(place, text) {
+  const hand = svg('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' });
+  hand.append(svg('circle', { cx: 8, cy: 7, r: 5 }), svg('path', { d: 'M8 7l11 5-4.8 1.7L12.5 18.5z' }));
+  const words = el('span', { textContent: text });
+  const label = el('p', { className: 'turn' }, hand, words);
+  place.prepend(label);
+
+  const watcher = new IntersectionObserver(
+    ([{ isIntersecting }]) => {
+      label.classList.toggle('calling', isIntersecting);
+      if (isIntersecting) hop(place.querySelectorAll('.option, .pile, .station'));
+    },
+    { rootMargin: '0px 0px -18%' },
+  );
+  watcher.observe(label);
+
+  return (next = text) => {
+    watcher.disconnect();
+    label.classList.remove('calling');
+    label.classList.add('taken');
+    if (next === words.textContent) return;
+    words.textContent = next;
+    if (!still.matches) words.animate([{ opacity: 0, translate: '0 14px' }, { opacity: 1, translate: '0 0' }], { duration: 450, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  };
+}
+
+/** The things to press jump one after the other. */
+function hop(elements) {
+  if (still.matches) return;
+  elements.forEach((element, i) => element.animate({ translate: ['0 0', '0 -9px', '0 0', '0 -3px', '0 0'] }, { duration: 620, delay: 700 + i * 90, easing: 'ease-out' }));
+}
+
 /** Puts a question in front of a game. `build` returns the elements of the game. */
 export async function withGuess(place, game, build) {
   const { ask, options, right, why, first } = GUESSES[game] ?? {};
-  if (!ask) return place.append(...(await build()));
+  if (!ask) {
+    place.append(...(await build()));
+    const stop = callToPlay(place, 'Your turn: try it yourself');
+    for (const event of ['pointerdown', 'keydown']) place.addEventListener(event, () => stop(), { once: true });
+    return;
+  }
 
   const buttons = options.map((option, i) => el('button', { type: 'button', className: 'option', textContent: option, on: { click: () => choose(i) } }));
   const skip = el('button', { type: 'button', className: 'quiet skip', textContent: 'Just show me', on: { click: () => reveal() } });
   const verdict = el('p', { className: 'why', role: 'status' });
   const curtain = el('div', { className: 'curtain' });
-  place.append(el('div', { className: 'bet' }, el('small', { textContent: 'Before you look' }), el('p', { className: 'ask-first', textContent: ask }), el('div', { className: 'options' }, ...buttons), verdict, skip), curtain);
+  place.append(el('div', { className: 'bet' }, el('p', { className: 'ask-first', textContent: ask }), el('div', { className: 'options' }, ...buttons), verdict, skip), curtain);
+  const stop = callToPlay(place, 'Your turn: take a guess');
 
   const before = recall(game);
   if (before) {
@@ -148,6 +190,7 @@ export async function withGuess(place, game, build) {
 
   async function open() {
     skip.remove();
+    stop('Now play with it');
     curtain.append(el('div', {}, ...(await build())));
     requestAnimationFrame(() => curtain.classList.add('open'));
   }

@@ -64,11 +64,11 @@ Two searches, two rankings, one result. The chart shows what each search contrib
 
 ### 4. Read a lesson, and break its examples
 
-![A lesson with an example to play with: turn the question and see which chunk is closest](docs/images/lessons.webp)
+![A lesson with a game in the middle: guess which chunk is closest to the question, then turn the question yourself](docs/images/lessons.webp)
 
 The lessons open from the page. Fifteen of their figures are games: cut a document of your own, write an answer that fools the checks, look for a sentence hidden in a page. Most of them ask you to guess the result first, and your guesses go into a notebook that you can download.
 
-![The fault lab: a wrong answer, a clue, and eight parts of the program to choose from](docs/images/play-faults.webp)
+![The fault lab: a wrong answer, what is wrong with it, and eight parts of the program to choose from](docs/images/play-faults.webp)
 
 The last lesson is a lab with eight broken programs. You get a wrong answer and the evidence, name the part that failed, and see it repaired. We broke the real program eight times and recorded what a small model wrote, so the mistakes are its own.
 
