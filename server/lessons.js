@@ -16,7 +16,7 @@ const anchor = (text) => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-');
  * Links between files work on GitHub as they are. On the page, lessons and images have an address
  * of ours. It starts with ../ because the online version does not live at the root of its site.
  */
-function address(href) {
+export function address(href) {
   if (/^(https?:|#)/.test(href)) return href;
   const file = path.posix.join('docs', href);
   if (file === 'docs/README.md') return '../lessons';

@@ -34,3 +34,25 @@ test('the opening finds the row of the page that answers its question', async ()
   const rows = chunks[replies.search.passages[0].id].text.split('\n').filter((line) => line.startsWith('|')).slice(2);
   assert.equal(rows.filter((row) => question.includes(row.split('|')[1].trim())).length, 1);
 });
+
+test('every page of the online version can be found and shared', async (t) => {
+  const folder = await mkdtemp(path.join(os.tmpdir(), 'rag-site-'));
+  t.after(() => rm(folder, { recursive: true }));
+  await buildSite(folder);
+
+  const addresses = [...(await readFile(path.join(folder, 'sitemap.xml'), 'utf8')).matchAll(/<loc>(.+?)<\/loc>/g)].map(([, address]) => address);
+  const pages = (await readdir(folder, { recursive: true })).filter((file) => file.endsWith('.html'));
+  assert.equal(addresses.length, pages.length);
+
+  const seen = new Set();
+  for (const page of pages) {
+    const html = await readFile(path.join(folder, page), 'utf8');
+    const read = (pattern) => html.match(pattern)?.[1] ?? assert.fail(`${page} has no ${pattern}`);
+    const description = read(/<meta name="description" content="(.+?)"/);
+    assert.ok(description.length <= 160, `${page}: search engines would cut the description`);
+    for (const text of [read(/<title>(.+?)<\/title>/), description]) assert.ok(!seen.has(text) && seen.add(text), `${page} repeats: ${text}`);
+    assert.ok(addresses.includes(read(/<link rel="canonical" href="(.+?)"/)), `${page} is not in the sitemap`);
+    await access(path.join(folder, read(/<meta property="og:image" content="https:\/\/[^/]+\/rag-backend\/(.+?)"/)));
+    assert.ok(JSON.parse(read(/<script type="application\/ld\+json">(.+?)<\/script>/))['@graph'].length);
+  }
+});

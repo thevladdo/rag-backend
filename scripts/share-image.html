@@ -1,0 +1,135 @@
+<!doctype html>
+<!--
+  The pictures shown when somebody shares a link. They are screenshots of this page, taken by hand:
+    npx http-server . (or any server of plain files, from the folder of the project)
+    /scripts/share-image.html?of=home                          1200 x 630, public/share/home.jpg
+    /scripts/share-image.html?of=2-searching&title=Searching   1200 x 630, public/share/2-searching.jpg
+    /scripts/share-image.html?of=repo                          1280 x 640, GitHub > Settings > Social preview, .github/social-preview.png
+    /scripts/share-image.html?of=icon                          180 x 180, public/share/icon.png
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Share image</title>
+    <link rel="stylesheet" href="../public/style.css" />
+    <style>
+      body { position: relative; width: 1200px; height: 630px; margin: 0; overflow: hidden; background: #17151f; color: #f3f1fa; }
+      body.repo { width: 1280px; height: 640px; }
+      body.icon { width: 180px; height: 180px; }
+      body > * { position: absolute; }
+      .shade { inset: 0; }
+      .home .shade { background: linear-gradient(90deg, #17151f 40%, #17151fd9 54%, #17151f00 78%); }
+      .lesson .shade { background: linear-gradient(90deg, #17151f 38%, #17151fb3 56%, #17151f00 76%); }
+      .words { left: 72px; top: 64px; bottom: 60px; display: flex; flex-direction: column; }
+      .repo .words { left: 80px; top: 84px; bottom: 80px; }
+      .name { display: flex; align-items: center; gap: 16px; font-size: 30px; font-weight: 600; letter-spacing: -0.01em; }
+      .name img { width: 52px; border-radius: 15px; box-shadow: 0 0 0 1px #3b384a; }
+      h1 { margin: auto 0 0; font-size: 92px; font-weight: 300; line-height: 1; letter-spacing: -0.045em; text-wrap: balance; }
+      h1 em { font-style: normal; color: #b9a8ff; }
+      .home h1 { max-width: 560px; font-size: 80px; }
+      .lesson h1 { max-width: 760px; font-size: 100px; }
+      .repo h1 { max-width: 610px; margin: auto 0; font-size: 80px; }
+      .foot { margin-top: 30px; font-size: 27px; font-weight: 500; color: #c9c5d8; }
+      .repo .foot { margin: 0; font-size: 24px; }
+      .number { font-size: 34px; font-weight: 600; color: #ffa56b; margin: auto 0 14px; }
+      .number + h1 { margin-top: 0; }
+
+      .wall { left: 860px; top: 300px; perspective: 900px; }
+      .wall div { position: absolute; width: 216px; height: 140px; margin: -70px -108px; padding: 13px 14px; border-radius: 10px; background: #fff; color: #17151f; font-size: 8.5px; line-height: 1.4; overflow: hidden; }
+      .wall b { display: block; font-size: 10.5px; font-weight: 600; }
+      .wall b::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--colour); }
+      .wall div::after { content: ''; position: absolute; inset: 0; background: #17151f; opacity: var(--dark); }
+      .wall .lit { box-shadow: 0 0 0 8px var(--halo); }
+      .wall .both { width: 232px; height: 156px; margin: -78px -116px; border: 8px solid #0000; border-radius: 17px; background: linear-gradient(#fff, #fff) padding-box, linear-gradient(90deg, #b9a8ff 50%, #ffa56b 50%) border-box; }
+
+      svg { inset: 0; }
+      .node { display: grid; place-items: center; width: 168px; height: 168px; border-radius: 50%; color: #17151f; font-size: 25px; font-weight: 600; line-height: 1.1; text-align: center; }
+      .answer { left: 938px; top: 226px; width: 262px; padding: 26px 26px 24px; border-radius: 28px; background: #fff; color: #17151f; font-size: 27px; font-weight: 500; line-height: 1.22; letter-spacing: -0.01em; }
+      .answer i { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: #b9a8ff; font-size: 20px; font-style: normal; font-weight: 600; }
+      .answer small { display: block; margin-top: 14px; font-size: 18px; color: #625d75; }
+      .icon img { inset: 0; width: 180px; }
+    </style>
+  </head>
+  <body>
+    <script type="module">
+      import { coloursOf } from '../public/map.js';
+      import { el, svg } from '../public/view.js';
+
+      const query = new URLSearchParams(location.search);
+      const of = query.get('of');
+      const { points, chunks, questions } = await (await fetch('../public/recorded/questions.json')).json();
+      const colours = coloursOf(points);
+      const kind = ['home', 'repo', 'icon'].includes(of) ? of : 'lesson';
+      document.body.className = kind;
+
+      const name = () => el('p', { className: 'name' }, el('img', { src: '../public/icon.svg', alt: '' }), 'rag-backend');
+      const draw = { home, repo, icon: () => document.body.append(el('img', { src: '../public/icon.svg', alt: '' })), lesson };
+      draw[kind]();
+
+      function home() {
+        const { rankings, replies } = questions[0];
+        const wall = el('div', { className: 'wall' });
+        const [columns, rows, radius] = [11, 7, 1150];
+        // The ones that were found stand where the picture is brightest.
+        const best = replies.search.passages.map(({ id }) => id).slice(0, 3);
+        const places = [38, 17, 50];
+        const others = points.map(({ id }) => id).filter((id) => !best.includes(id));
+        for (let i = 0; i < columns * rows; i++) {
+          const lit = places.indexOf(i);
+          const id = lit < 0 ? others[i] : best[lit];
+          const angle = ((i % columns) - (columns - 1) / 2) * 12.4;
+          const sheet = el('div', {}, el('b', { textContent: chunks[id].source }), chunks[id].text.replace(/[\s|]+(?:[-:]{3,}[\s|]+)*/g, ' ').slice(0, 330));
+          sheet.style.transform = `rotateZ(-7deg) rotateX(9deg) translateZ(${radius - 130}px) rotateY(${-angle}deg) translateZ(${-radius}px) translateY(${(Math.floor(i / columns) - 3) * 160}px) translateZ(${lit < 0 ? 0 : 60}px)`;
+          sheet.style.setProperty('--colour', colours.get(chunks[id].source));
+          sheet.style.setProperty('--dark', lit < 0 ? 0.62 : 0);
+          if (lit >= 0) {
+            const [meaning, words] = [rankings.dense.indexOf(id), rankings.lexical.indexOf(id)].map((place) => place >= 0 && place < 10);
+            sheet.className = meaning && words ? 'lit both' : 'lit';
+            sheet.style.setProperty('--halo', meaning && words ? '#0000' : meaning ? '#b9a8ff' : '#ffa56b');
+          }
+          wall.append(sheet);
+        }
+        document.body.append(wall, el('div', { className: 'shade' }), el('div', { className: 'words' }, name(), el('h1', {}, 'Ask your documents. ', el('em', { textContent: 'See how the answer was made.' })), el('p', { className: 'foot', textContent: 'An interactive demo and ten free lessons on RAG' })));
+      }
+
+      function repo() {
+        const lines = svg('svg', { width: 1280, height: 640 });
+        for (const [y, colour] of [[196, '#b9a8ff'], [444, '#ffa56b']]) {
+          lines.append(svg('path', { d: `M800 ${y}C900 ${y} 850 320 960 320`, fill: 'none', stroke: colour, 'stroke-width': 14 }));
+        }
+        const node = (text, top, background) => {
+          const element = el('div', { className: 'node' }, text);
+          element.style.cssText = `left:660px;top:${top}px;background:${background}`;
+          return element;
+        };
+        document.body.append(
+          lines,
+          node('by meaning', 112, '#b9a8ff'),
+          node('by exact words', 360, '#ffa56b'),
+          el('div', { className: 'answer' }, 'The Corvina Library closes at 19:00 on Fridays ', el('i', { textContent: '1' }), el('small', { textContent: 'library-corvina.md' })),
+          el('div', { className: 'words' }, name(), el('h1', {}, 'Learn RAG by ', el('em', { textContent: 'taking it apart' })), el('p', { className: 'foot', textContent: 'Plain JavaScript, no RAG framework, ten lessons' })),
+        );
+      }
+
+      function lesson() {
+        const number = /^\d/.test(of) ? Number(of[0]) : null;
+        const { replies } = questions[(number ?? 10) % questions.length];
+        const found = new Map((replies.search ?? Object.values(replies)[0]).passages.map((passage) => [passage.id, passage.ranks]));
+        const map = svg('svg', { width: 1200, height: 630 });
+        const all = points.map(({ x }) => x);
+        const spot = ({ x, y }) => [890 + ((x - Math.min(...all)) / (Math.max(...all) - Math.min(...all)) - 0.5) * 760, 315 + y * 620];
+        for (const point of points) {
+          const [cx, cy] = spot(point);
+          const ranks = found.get(point.id);
+          if (ranks) for (const [i, step] of ['dense', 'lexical'].entries()) if (ranks[step]) map.append(svg('circle', { cx, cy, r: 24 + i * 9, fill: 'none', stroke: i ? '#ffa56b' : '#b9a8ff', 'stroke-width': 4 }));
+          map.append(svg('circle', { cx, cy, r: ranks ? 13 : 9, fill: colours.get(point.source), opacity: ranks ? 1 : 0.6 }));
+        }
+        document.body.append(
+          map,
+          el('div', { className: 'shade' }),
+          el('div', { className: 'words' }, name(), number === null ? null : el('p', { className: 'number', textContent: `Lesson ${number}` }), el('h1', { textContent: query.get('title') }), el('p', { className: 'foot', textContent: query.get('foot') ?? 'A free, interactive lesson on RAG' })),
+        );
+      }
+    </script>
+  </body>
+</html>

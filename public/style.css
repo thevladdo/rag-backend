@@ -204,7 +204,7 @@ main {
   translate: calc(var(--x) - 50%) calc(var(--y) - 100% - 16px);
 }
 .empty { position: absolute; inset: 0; display: grid; align-content: center; justify-items: start; gap: 1rem; padding: 2rem clamp(1.625rem, 6vw, 5rem); background: var(--ink); }
-.empty h1 { margin: 0; max-width: 14ch; font-size: clamp(2rem, 5vw, 3.75rem); text-wrap: balance; font-weight: 300; line-height: 1.02; letter-spacing: -0.04em; }
+.empty h2 { margin: 0; max-width: 14ch; font-size: clamp(2rem, 5vw, 3.75rem); text-wrap: balance; font-weight: 300; line-height: 1.02; letter-spacing: -0.04em; }
 .empty p { max-width: 52ch; color: #c9c5d8; }
 .empty code { padding: 0.5rem 0.875rem; border-radius: 10px; background: #2a2835; font-size: 0.9375rem; user-select: all; }
 .empty button { background: var(--meaning); color: var(--ink); }
@@ -382,6 +382,16 @@ menu { display: flex; justify-content: flex-end; gap: 0.5rem; }
 .verdict { padding: 0.625rem 1rem; border-radius: 14px; background: #2a2835; transition: background 0.35s, color 0.35s; }
 .verdict.off { background: var(--words); color: var(--ink); }
 
+/* What RAG is, only in the online version */
+
+.about { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.25rem 2rem; padding: 2.5rem; border-radius: 26px; background: var(--panel); }
+.about div { grid-column: 1 / -1; }
+.about h2 { font-size: clamp(1.75rem, 3vw, 2.5rem); font-weight: 300; line-height: 1.1; letter-spacing: -0.03em; }
+.about div p { max-width: 62ch; margin-top: 0.75rem; }
+.about h3 { font-size: 1.0625rem; font-weight: 600; }
+.about article p { margin-top: 0.5rem; color: var(--soft); }
+.about a { color: var(--text); text-decoration-color: var(--meaning); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+
 /* The credits */
 
 .credits {
@@ -459,6 +469,7 @@ menu { display: flex; justify-content: flex-end; gap: 0.5rem; }
   .stage { height: 44vh; min-height: 400px; }
   .credits { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1rem; margin: 0 0.75rem 0.75rem; padding: 1.75rem 1.5rem; }
   .credits .author { grid-column: 1 / -1; }
+  .about { grid-template-columns: minmax(0, 1fr); padding: 1.75rem 1.5rem; }
   .intro-bar:not(.intro-bar + *) p { justify-self: start; max-width: calc(100% - 9rem); text-align: left; }
   .how { height: calc(100dvh - 1rem); width: calc(100vw - 1rem); max-width: none; }
   .how[open] { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
