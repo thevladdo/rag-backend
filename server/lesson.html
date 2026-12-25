@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{title}} | rag-backend</title>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/host-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/lessons.css" />
+    <script src="/theme.js"></script>
+    <script type="module" src="/lessons.js"></script>
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="/"><img src="/icon.svg" alt="" width="28" height="28" /><span>rag-backend</span></a>
+      <a class="button quiet" href="/#how">How it works</a>
+      <a class="button quiet" href="/lessons" aria-current="true">Lessons</a>
+      <button class="quiet square" id="theme" type="button" aria-label="Switch between light and dark">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" /><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" /></svg>
+      </button>
+    </header>
+    <main>
+      <nav class="contents" aria-label="Lessons">
+        <ol>
+{{contents}}
+        </ol>
+      </nav>
+      <article class="{{kind}}">
+{{body}}
+      </article>
+    </main>
+  </body>
+</html>

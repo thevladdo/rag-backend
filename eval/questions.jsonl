@@ -1,0 +1,60 @@
+{"question": "My thesis advisor has stopped answering me. Who should I speak to first?", "expect": "talk to the programme coordinator before taking formal steps", "source": "dissertation-guide.md", "group": "paraphrase"}
+{"question": "How early should I contact a professor to ask them to supervise my master's thesis?", "expect": "about eight months before the intended graduation date", "source": "dissertation-guide.md", "group": "paraphrase"}
+{"question": "The plagiarism checker found a 30% overlap in my thesis. What happens now?", "expect": "the supervisor has to comment on it in writing", "source": "dissertation-guide.md", "group": "paraphrase"}
+{"question": "I got a room in university housing. How quickly do I have to confirm it?", "expect": "accept the place within four days by paying the deposit", "source": "student-residences.md", "group": "paraphrase"}
+{"question": "Can my girlfriend sleep over in my dorm room, and how often?", "expect": "can stay overnight no more than six times a month", "source": "student-residences.md", "group": "paraphrase"}
+{"question": "How much 3D printing plastic does the workshop give me without paying?", "expect": "receives 200 grams of filament free of charge every semester", "source": "fabrication-lab-equipment.md", "group": "paraphrase"}
+{"question": "I qualify for two tuition discounts. Do I get both?", "expect": "Reductions cannot be added together", "source": "tuition-fees-and-instalments.md", "group": "paraphrase"}
+{"question": "If I leave my exchange halfway through because I don't like it, do I have to give the money back?", "expect": "return the grant for the months not spent abroad", "source": "grade-conversion-and-exchange.md", "group": "paraphrase"}
+{"question": "Do I need to buy health cover for an exchange semester outside Europe?", "expect": "a private policy is required and its cost is refunded", "source": "grade-conversion-and-exchange.md", "group": "paraphrase"}
+{"question": "I broke my wrist just before an exam. Do I have to sign up with the inclusion service to get help?", "expect": "In these cases no registration is required", "source": "inclusive-exams-service.md", "group": "paraphrase"}
+{"question": "What do I need from a professor or researcher before I can use the supercomputer for my thesis?", "expect": "a member of staff who takes responsibility for the project", "source": "computing-cluster-guide.md", "group": "paraphrase"}
+{"question": "I already worked as an analyst for two years. Can I skip the placement in the Data Science master's?", "expect": "can ask to have the internship recognised", "source": "msc-data-science.md", "group": "paraphrase"}
+{"question": "Can I plug in my e-scooter inside a university building?", "expect": "cannot be taken into classrooms or charged in the corridors", "source": "transport-and-parking.md", "group": "paraphrase"}
+{"question": "I already have a job in my field of study. What do I need to skip the bachelor's placement?", "expect": "This requires a contract of at least six months and a statement from the employer", "source": "internships.md", "group": "paraphrase"}
+{"question": "Will they accept coins and banknotes when I buy lunch on campus?", "expect": "The till does not take cash", "source": "canteen-service.md", "group": "paraphrase"}
+{"question": "I can't eat gluten. What do I have to do to eat safely on campus?", "expect": "takes the medical certificate to the catering office", "source": "canteen-service.md", "group": "paraphrase"}
+{"question": "How long will I wait for the free ride between the two sites at rush hour?", "expect": "every 20 minutes at peak times", "source": "transport-and-parking.md", "group": "paraphrase"}
+{"question": "What does it cost to borrow a university bike for half a year?", "expect": "The rental costs 30 euro per semester", "source": "transport-and-parking.md", "group": "paraphrase"}
+{"question": "How far into my bachelor's do I have to be before I can go on placement?", "expect": "after earning at least 90 credits", "source": "internships.md", "group": "paraphrase"}
+{"question": "When do I have to keep quiet in halls on a weeknight?", "expect": "noise must stop at 23:00 from Sunday to Thursday", "source": "student-residences.md", "group": "paraphrase"}
+{"question": "How long should my master's thesis be?", "expect": "should be between 60 and 100 pages long", "source": "dissertation-guide.md", "group": "paraphrase"}
+{"question": "How many more minutes does a dyslexic student get in a written exam?", "expect": "30% extra time in written papers for students with", "source": "inclusive-exams-service.md", "group": "paraphrase"}
+{"question": "What is form MR-17 for?", "expect": "change of dissertation supervisor after the topic has been registered", "source": "registry-forms-catalogue.md", "group": "exact"}
+{"question": "What is form MR-23 used for?", "expect": "MR-23: permanent withdrawal from studies", "source": "registry-forms-catalogue.md", "group": "exact"}
+{"question": "What happens after I hand in form MP-12?", "expect": "the health and safety unit assesses the risks", "source": "registry-forms-catalogue.md", "group": "exact"}
+{"question": "What does error LB-1017 mean?", "expect": "Safety training for the room not completed", "source": "lab-booking-api.md", "group": "exact"}
+{"question": "Why does the lab booking API answer with LB-2014?", "expect": "More people than the room can hold", "source": "lab-booking-api.md", "group": "exact"}
+{"question": "My script received LB-3005. How long should it wait before trying again?", "expect": "should wait for the number of seconds given in", "source": "lab-booking-api.md", "group": "exact"}
+{"question": "What is kept in room P-207?", "expect": "keeps manuscripts, early printed books and the archive", "source": "library-corvina.md", "group": "exact"}
+{"question": "Can I go into room T-036?", "expect": "T-036 is a store that visitors cannot enter", "source": "fabrication-lab-equipment.md", "group": "exact"}
+{"question": "Which course is DS-513 and how many credits is it worth?", "expect": "| DS-513 | Statistical Learning | 12 | 2 |", "source": "msc-data-science.md", "group": "exact"}
+{"question": "What is the title of course DE-611?", "expect": "| DE-611 | Data Governance and Law | 6 | 3 |", "source": "msc-data-engineering.md", "group": "exact"}
+{"question": "What does HII mean?", "expect": "Household Income Index (HII), a figure calculated from the income", "source": "tuition-fees-and-instalments.md", "group": "exact"}
+{"question": "What is form TC-05 for?", "expect": "the training plan is filled in with form TC-05", "source": "internships.md", "group": "exact"}
+{"question": "What was the last day to renew enrolment without a surcharge in 2025/26?", "expect": "The deadline is 30 September", "source": "academic-regulations-2025-26.md", "group": "context"}
+{"question": "In 2025/26, how many credits did a first-year student need to move up to the second year?", "expect": "at least 24 credits by the end of the autumn session", "source": "academic-regulations-2025-26.md", "group": "context"}
+{"question": "Under the 2025/26 rules, how long before an exam did sign-up close?", "expect": "registration closes five days before the exam date", "source": "academic-regulations-2025-26.md", "group": "context"}
+{"question": "How much extra do I pay if I renew my enrolment late in 2026/27?", "expect": "on payment of a surcharge of 85 euros", "source": "academic-regulations-2026-27.md", "group": "context"}
+{"question": "When can I hand in my study plan in 2026/27?", "expect": "submitted online between 10 November and 4 December", "source": "academic-regulations-2026-27.md", "group": "context"}
+{"question": "How many times can I sit the same exam in 2026/27?", "expect": "can be attempted at most four times in the year", "source": "academic-regulations-2026-27.md", "group": "context"}
+{"question": "How long do I have to contest a decision on my study plan under the 2026/27 regulations?", "expect": "before the Appeals Committee within 10 days of notification", "source": "academic-regulations-2026-27.md", "group": "context"}
+{"question": "What is the penalty for bringing a book back late to the Corvina Library?", "expect": "borrowing is blocked for two days for each day of delay", "source": "library-corvina.md", "group": "context"}
+{"question": "How many times can I renew a book from the Corvina Library?", "expect": "A loan can be extended twice from the online catalogue", "source": "library-corvina.md", "group": "context"}
+{"question": "How many of us do we have to be to use a group room at the Corvina Library?", "expect": "can be used by any group of at least three students", "source": "library-corvina.md", "group": "context"}
+{"question": "How much does the Tessari Library charge if I return a book late?", "expect": "A fine of 0.50 euros per day is charged", "source": "library-tessari.md", "group": "context"}
+{"question": "Which extra yearly cost applies only to the Data Engineering master's?", "expect": "charges a laboratory contribution of 180 euros a year", "source": "msc-data-engineering.md", "group": "context"}
+{"question": "Is the scratch area on Falco quicker than my home directory, and should my jobs use it?", "expect": "It is much faster than the other two", "source": "computing-cluster-guide.md", "group": "context"}
+{"question": "How much do I pay for a new student card after losing mine?", "expect": "For the last one a payment of 12 euros is due", "source": "registry-forms-catalogue.md", "group": "context"}
+{"question": "What time does the Corvina Library close on Fridays?", "expect": "| Friday | 08:30 to 19:00 |", "source": "library-corvina.md", "group": "table"}
+{"question": "Can I study at the Tessari Library on a Sunday, and at what times?", "expect": "| Sunday | 14:00 to 19:00 |", "source": "library-tessari.md", "group": "table"}
+{"question": "How many books can a master's student have out at once from the Tessari Library?", "expect": "| Master's students | 8 | 21 days |", "source": "library-tessari.md", "group": "table"}
+{"question": "My family's income index is 40,000 euros. What is my yearly tuition for 2026/27?", "expect": "| C | 34,001 to 48,000 | 1,280 euros |", "source": "tuition-fees-and-instalments.md", "group": "table"}
+{"question": "I got 25 at Montelume. What does that correspond to in the UK?", "expect": "| 24 to 26 | C | 2.3 | 56 to 62 |", "source": "grade-conversion-and-exchange.md", "group": "table"}
+{"question": "How much is the rent if I share a room at Residenza Faggio?", "expect": "| Faggio | 290 euros | 205 euros |", "source": "student-residences.md", "group": "table"}
+{"question": "How long can a neural network training job run on Falco before it is stopped?", "expect": "| gpu | 8 | 24 hours | 512 GB |", "source": "computing-cluster-guide.md", "group": "table"}
+{"question": "What is the biggest sheet I can put in the laser cutter?", "expect": "| Laser cutter | T-033 | 600 x 400 mm |", "source": "fabrication-lab-equipment.md", "group": "table"}
+{"question": "I paid the same fee twice by mistake. How long will the Registry take to give it back?", "expect": "| MF-02 | Refund of fees paid twice | 40 days |", "source": "registry-forms-catalogue.md", "group": "table"}
+{"question": "Which JSON field tells the lab booking service how many of us are coming?", "expect": "\"minutes\": 120, \"people\": 4}", "source": "lab-booking-api.md", "group": "table"}
+{"question": "How do I pass a reason when I cancel a lab reservation from a script?", "expect": "DELETE /v2/reservations/rsv_48213?reason=changed_plans HTTP/1.1", "source": "lab-booking-api.md", "group": "table"}
+{"question": "How much does an outside visitor pay for a complete lunch at the canteen?", "expect": "| Staff and guests | 7.50 euro | 5.60 euro |", "source": "canteen-service.md", "group": "table"}

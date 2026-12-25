@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>rag-backend</title>
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="preload" href="fonts/host-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+    <script src="theme.js"></script>
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header class="top">
+      <p class="brand"><img src="icon.svg" alt="" width="28" height="28" /><span>rag-backend</span></p>
+      <button class="quiet" data-open-how type="button">How it works</button>
+      <a class="button quiet" href="/lessons">Lessons</a>
+      <button class="quiet square" id="theme" type="button" aria-label="Switch between light and dark">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" /><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" /></svg>
+      </button>
+    </header>
+
+    <main>
+      <section class="library" aria-labelledby="library-title">
+        <h2 id="library-title">Your documents</h2>
+
+        <label class="drop" id="drop">
+          <input type="file" id="files" multiple accept=".md,.markdown,.txt,.pdf,.docx,.pptx,.xlsx,.html,.htm" />
+          <span class="sheets" aria-hidden="true"><i></i><i></i><i></i></span>
+          <strong>Drop files here, or pick them yourself</strong>
+          <small>Markdown and text work right away. PDF, Office and HTML need Docling running, the program that turns them into text.</small>
+        </label>
+
+        <form class="address" id="crawl">
+          <label for="url">Or read a web page</label>
+          <div class="field">
+            <input type="url" id="url" placeholder="https://" required />
+            <button type="submit">Read</button>
+          </div>
+        </form>
+
+        <div id="uploads" role="status"></div>
+        <ul id="documents"></ul>
+      </section>
+
+      <div class="work">
+        <section class="stage" id="stage" aria-label="Map of the documents">
+          <canvas id="map" role="img" aria-label="Every chunk of your documents is a dot. Chunks about similar things are close together."></canvas>
+          <dl class="counts" id="counts">
+            <div><dd id="chunk-count">0</dd><dt>chunks</dt></div>
+            <div><dd id="document-count">0</dd><dt>documents</dt></div>
+          </dl>
+          <p class="caption" id="caption"></p>
+          <p class="tip" id="tip" hidden></p>
+          <div class="empty" id="empty" hidden>
+            <h1>Plenty of room in here</h1>
+            <p>Upload a document and start asking it questions. Nothing at hand? Borrow our 18 examples. Just type this in the terminal:</p>
+            <code>npm run ingest -- eval/docs</code>
+            <button data-open-how type="button">Show me how it works first</button>
+          </div>
+        </section>
+
+        <form class="ask" id="ask">
+          <label for="question" class="hidden">Your question</label>
+          <textarea id="question" rows="1" placeholder="Ask your documents something" required></textarea>
+          <button type="submit" id="send">Ask</button>
+
+          <fieldset class="strategies" id="strategies">
+            <legend class="hidden">How to look for the answer</legend>
+            <span class="thumb" aria-hidden="true"></span>
+            <label><input type="radio" name="strategy" value="auto" checked />Decide for me</label>
+            <label><input type="radio" name="strategy" value="search" />One search</label>
+            <label><input type="radio" name="strategy" value="agentic" />Several searches</label>
+            <label><input type="radio" name="strategy" value="full" />Read it all</label>
+            <label><input type="radio" name="strategy" value="direct" />No documents</label>
+          </fieldset>
+          <label class="switch"><input type="checkbox" id="hybrid" checked /><i></i>Exact words too</label>
+          <label class="switch"><input type="checkbox" id="rerank" /><i></i>Rerank at the end</label>
+          <p class="hint" id="hint"></p>
+          <details class="settings" id="settings">
+            <summary>Tune the search</summary>
+            <div class="dials" id="dials"></div>
+            <p class="models" id="models"></p>
+          </details>
+        </form>
+
+        <section class="result" id="result" aria-live="polite" hidden></section>
+      </div>
+    </main>
+
+    <dialog id="preview" aria-labelledby="preview-title">
+      <form method="dialog">
+        <h2 id="preview-title">Is this the text you wanted?</h2>
+        <p>We took out menus and footers. Nothing is saved until you add it.</p>
+        <label for="page-name">Name</label>
+        <input id="page-name" required />
+        <label for="page-text">Text</label>
+        <textarea id="page-text" rows="14"></textarea>
+        <menu>
+          <button class="quiet" value="cancel" formnovalidate>Never mind</button>
+          <button value="add">Add it</button>
+        </menu>
+      </form>
+    </dialog>
+
+    <dialog class="how" id="how" autofocus aria-labelledby="how-title">
+      <div class="how-side">
+        <ol class="steps" id="steps"></ol>
+        <div class="how-text" id="how-text" aria-live="polite">
+          <h2 id="how-title"></h2>
+          <div id="how-body"></div>
+        </div>
+        <menu>
+          <button class="quiet" id="how-back" type="button">Back</button>
+          <button id="how-next" type="button">Next</button>
+        </menu>
+      </div>
+      <div class="how-scene" id="how-scene"></div>
+      <button class="quiet square how-close" id="how-close" type="button" aria-label="Close">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path class="cross" d="M3.500 3.500l9 9m0-9l-9 9" /></svg>
+      </button>
+    </dialog>
+  </body>
+</html>

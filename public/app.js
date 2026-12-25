@@ -1,0 +1,305 @@
+import { drawFusion } from './fusion.js';
+import { openHow } from './how.js';
+import { createMap } from './map.js';
+import { dial, DIALS, el, format, passageCard, revealWords } from './view.js';
+
+const $ = (id) => document.getElementById(id);
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const map = createMap($('map'), $('tip'));
+let documents = [];
+let dots = 0; // on the map, which draws a sample when the chunks are too many
+
+async function api(path, options) {
+  let response;
+  try {
+    response = await fetch(path, options);
+  } catch {
+    throw new Error('The server isn’t answering. Maybe it stopped: check the terminal and start it again with npm start.');
+  }
+  const body = response.status === 204 ? null : await response.json();
+  // An upload where every file failed still says why, file by file.
+  if (!response.ok && !body?.errors) throw new Error(body?.error ?? response.statusText);
+  return body;
+}
+const post = (path, body) =>
+  api(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+
+const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+async function refresh() {
+  try {
+    const [list, { points }] = await Promise.all([api('/api/documents'), api('/api/map')]);
+    documents = list.documents;
+    dots = points.length;
+    map.show(points);
+    describeMap();
+  } catch (error) {
+    $('uploads').replaceChildren(el('p', { className: 'bad', textContent: error.message }));
+  }
+  const total = documents.reduce((sum, d) => sum + d.chunks, 0);
+  countTo($('chunk-count'), total);
+  countTo($('document-count'), documents.length);
+
+  const empty = documents.length === 0;
+  $('empty').hidden = !empty;
+  $('counts').hidden = empty;
+
+  $('documents').replaceChildren(...documents.map(documentRow));
+}
+
+function describeMap() {
+  const total = documents.reduce((sum, d) => sum + d.chunks, 0);
+  $('caption').textContent = dots
+    ? `Every dot is a chunk, in the colour of its document. Two dots close together are usually about similar things.${dots < total ? ` You’re seeing ${dots} of ${total}.` : ''}`
+    : '';
+}
+
+function documentRow({ source, chunks, withContext }) {
+  const dot = el('i');
+  dot.style.setProperty('--dot', map.colourOf(source));
+  const detail = count(chunks, 'chunk') + (withContext ? `, ${withContext} with context` : '');
+  const light = () => map.point((d) => d.source === source);
+  const row = el(
+    'li',
+    { on: { pointerenter: light, pointerleave: () => map.point(null), focusin: light, focusout: () => map.point(null) } },
+    dot,
+    el('p', {}, el('b', { textContent: source, title: source }), el('small', { textContent: detail })),
+    el('button', { className: 'quiet', type: 'button', textContent: 'Delete', ariaLabel: `Delete ${source}`, on: { click: remove, blur: calm } }),
+  );
+  return row;
+
+  function calm({ target }) {
+    target.classList.remove('sure');
+    target.textContent = 'Delete';
+  }
+  async function remove({ target }) {
+    if (!target.classList.contains('sure')) {
+      target.classList.add('sure');
+      target.textContent = 'Sure?';
+      return;
+    }
+    row.classList.add('going');
+    try {
+      await api(`/api/documents/${encodeURIComponent(source)}`, { method: 'DELETE' });
+    } catch (error) {
+      $('uploads').replaceChildren(el('p', { className: 'bad', textContent: error.message }));
+    }
+    await refresh();
+  }
+}
+
+async function upload(files) {
+  if (!files.length) return;
+  const form = new FormData();
+  for (const file of files) form.append('files', file);
+  $('uploads').replaceChildren(
+    el('p', { textContent: `We’re reading ${files.length === 1 ? files[0].name : `${files.length} files`}` }),
+    el('div', { className: 'ticks' }),
+  );
+  try {
+    const { documents: stored, errors } = await api('/api/upload', { method: 'POST', body: form });
+    $('uploads').replaceChildren(
+      ...stored.map((d) =>
+        el('p', { textContent: d.added || d.removed ? `${d.source}: ${count(d.added, 'new chunk')}, ${d.unchanged} already there` : `${d.source}: it was all there already` }),
+      ),
+      ...errors.map((e) => el('p', { className: 'bad', textContent: `${e.source}: ${e.error}` })),
+    );
+  } catch (error) {
+    $('uploads').replaceChildren(el('p', { className: 'bad', textContent: error.message }));
+  }
+  await refresh();
+}
+
+$('files').addEventListener('change', async ({ target }) => {
+  await upload([...target.files]);
+  target.value = ''; // so the same file can be chosen again after an edit
+});
+for (const event of ['dragenter', 'dragover', 'dragleave', 'drop']) {
+  document.addEventListener(event, (e) => {
+    if (!e.dataTransfer?.types.includes('Files')) return;
+    e.preventDefault(); // or the browser opens the file and leaves the page
+    $('drop').classList.toggle('over', event === 'dragenter' || event === 'dragover');
+    if (event === 'drop') upload([...e.dataTransfer.files]);
+  });
+}
+
+$('crawl').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const button = event.target.querySelector('button');
+  button.disabled = true;
+  $('uploads').replaceChildren(el('p', { textContent: 'Opening the page' }), el('div', { className: 'ticks' }));
+  try {
+    const { url, markdown } = await post('/api/crawl', { url: $('url').value });
+    const { hostname, pathname } = new URL(url);
+    $('page-name').value = `${(hostname + pathname).replace(/[^\p{L}\p{N}.]+/gu, '-').replace(/-$/, '')}.md`;
+    $('page-text').value = markdown;
+    $('uploads').replaceChildren();
+    $('preview').returnValue = '';
+    $('preview').showModal();
+  } catch (error) {
+    $('uploads').replaceChildren(el('p', { className: 'bad', textContent: error.message }));
+  }
+  button.disabled = false;
+});
+$('preview').addEventListener('close', () => {
+  if ($('preview').returnValue !== 'add') return;
+  $('url').value = '';
+  const name = $('page-name').value.trim();
+  upload([new File([$('page-text').value], /\.(md|txt)$/i.test(name) ? name : `${name}.md`)]);
+});
+
+const HINTS = {
+  auto: 'Not sure which one? A small model reads the question and decides for you.',
+  search: 'Searches once, then answers. For most questions that’s all it takes.',
+  agentic: 'The model searches again until it has what it needs. Good for comparisons, and for the kind of question that hides three more.',
+  full: 'No search: the model reads every document, first to last. They have to fit, though: the limit starts at 200,000 tokens, about 500 pages.',
+  direct: 'The model answers without opening the documents. Fine for a hello, not for a fact.',
+};
+const WAYS = { search: 'one search', agentic: 'several searches', full: 'read it all', direct: 'no documents' };
+
+function pickStrategy() {
+  const chosen = $('ask').elements.strategy.value;
+  const { offsetLeft, offsetWidth } = $('strategies').querySelector('label:has(:checked)');
+  $('strategies').style.setProperty('--l', `${offsetLeft}px`);
+  $('strategies').style.setProperty('--w', `${offsetWidth}px`);
+  $('hint').textContent = HINTS[chosen];
+  const searches = chosen !== 'full' && chosen !== 'direct';
+  $('hybrid').disabled = $('rerank').disabled = !searches;
+}
+$('strategies').addEventListener('change', pickStrategy);
+new ResizeObserver(pickStrategy).observe($('strategies'));
+
+$('question').addEventListener('keydown', (event) => {
+  // isComposing: Enter is also how Chinese and Japanese keyboards confirm a word.
+  if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+    event.preventDefault();
+    $('ask').requestSubmit();
+  }
+});
+
+$('ask').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if ($('send').disabled) return;
+  const query = $('question').value.trim();
+  if (!query) return;
+
+  $('send').disabled = true;
+  $('result').hidden = true;
+  map.think(true);
+  const started = Date.now();
+  const clock = () => ($('caption').textContent = `Searching and writing, ${Math.round((Date.now() - started) / 1000)} s`);
+  clock();
+  const timer = setInterval(clock, 1000);
+
+  try {
+    const reply = await post('/api/rag', {
+      query,
+      strategy: event.target.elements.strategy.value,
+      hybrid: $('hybrid').checked,
+      rerank: $('rerank').checked,
+      ...settings,
+    });
+    map.think(false);
+    showResult(reply);
+  } catch (error) {
+    map.think(false);
+    describeMap();
+    $('result').replaceChildren(el('p', { className: 'failed', textContent: error.message }));
+  }
+  clearInterval(timer);
+  $('result').hidden = false;
+  $('send').disabled = false;
+});
+
+// The dials start from the values in .env, and change them for the next questions only.
+let settings = {};
+
+async function loadSettings() {
+  const { models, retrieval, limits } = await api('/api/settings');
+  settings = { ...retrieval };
+  $('models').textContent = `The sliders last as long as this page is open: to keep your values, write them in the .env file. That’s also where you choose the models. Right now ${models.answer} writes the answers, ${models.fast} does the quick jobs and ${models.embedding} places the dots on the map.`;
+  $('dials').replaceChildren(
+    ...Object.keys(DIALS).map((name) => dial(name, limits[name], settings[name], (value) => (settings[name] = value))),
+  );
+}
+loadSettings().catch(() => {}); // the server uses its own values, and refresh() already reports the problem
+
+function showResult({ answer, strategy, searches, passages, checks }) {
+  if (passages.length) {
+    map.find(passages);
+    if (strategy === 'full') $('caption').textContent = 'The model read every document, first to last.';
+    else
+      $('caption').replaceChildren(
+        `The model read ${count(passages.length, 'chunk')}.`,
+        el('span', { className: 'key', textContent: 'Found by meaning' }),
+        el('span', { className: 'key words', textContent: 'Found by exact words' }),
+      );
+  } else describeMap();
+
+  const text = el('div', { className: 'text' }, ...format(answer, { onCite: goTo, onFocus: focusOn }));
+  const steps = el('p', { className: 'path' }, el('span', {}, 'Route: ', el('b', { textContent: WAYS[strategy] })));
+  if (searches.length) steps.append(el('span', {}, searches.length === 1 ? 'Search: ' : 'Searches: ', el('b', { textContent: searches.join(' / ') })));
+
+  const problems = [];
+  if (checks.invalidCitations.length) problems.push(`The answer cites chunks that don’t exist: ${checks.invalidCitations.join(', ')}. Take it with a pinch of salt.`);
+  if (checks.unsupportedNumbers.length) problems.push(`These figures aren’t in any chunk: ${checks.unsupportedNumbers.join(', ')}. Check them before you trust them.`);
+  if (passages.length && !checks.cited.length) problems.push('The answer cites no chunk. See below whether it adds up.');
+
+  const blocks = [el('article', { className: 'answer' }, text, ...problems.map((p) => el('p', { className: 'warning', textContent: p })), steps)];
+  if (strategy === 'search') {
+    blocks.push(
+      el(
+        'section',
+        { className: 'chart' },
+        el('h2', { textContent: 'Why these chunks' }),
+        drawFusion(passages, settings.candidates),
+        el('p', { textContent: 'Two searches, two rankings. A chunk with a line on both sides was found twice, and that helps it climb.' }),
+      ),
+    );
+  }
+  if (passages.length) {
+    blocks.push(el('section', { className: 'passages' }, el('h2', { textContent: 'What the model read' }), ...passages.map((passage) => passageCard(passage, focusOn))));
+  }
+  $('result').replaceChildren(...blocks);
+  reveal(text, blocks.slice(1));
+}
+
+/** The same passage lights up in the map, in the chart and in the list. */
+function focusOn(number) {
+  map.point(number === null ? null : (dot) => dot.found?.number === number);
+  $('result').querySelector('.fusion')?.classList.toggle('focus', number !== null);
+  for (const route of $('result').querySelectorAll('.route')) route.classList.toggle('lit', Number(route.dataset.number) === number);
+  for (const card of $('result').querySelectorAll('.passage')) card.classList.toggle('lit', Number(card.dataset.number) === number);
+}
+
+function goTo(number) {
+  $('result').querySelector(`.passage[data-number="${number}"]`)?.scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth', block: 'center' });
+  focusOn(number);
+}
+
+function reveal(text, sections) {
+  if (still.matches) return;
+  revealWords(text);
+  sections.forEach((section, i) =>
+    section.animate([{ opacity: 0, translate: '0 28px' }, { opacity: 1, translate: '0 0' }], {
+      duration: 650, delay: 200 + i * 120, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards',
+    }),
+  );
+}
+
+function countTo(element, value) {
+  const from = Number(element.textContent);
+  if (still.matches || from === value) return (element.textContent = value);
+  const start = performance.now();
+  requestAnimationFrame(function frame(now) {
+    const progress = Math.min(1, Math.max(0, (now - start) / 1100));
+    element.textContent = Math.round(from + (value - from) * (1 - (1 - progress) ** 4));
+    if (progress < 1) requestAnimationFrame(frame);
+  });
+}
+
+refresh();
+if (location.hash === '#how') {
+  history.replaceState(null, '', '/'); // or every reload would open it again
+  openHow();
+}

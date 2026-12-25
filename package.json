@@ -1,34 +1,30 @@
 {
   "name": "rag-backend",
-  "version": "1.0.0",
-  "description": "A custom RAG server integrated with Express and Pinecone",
-  "main": "index.js",
+  "version": "2.0.0",
+  "description": "A small RAG server to read, run and take apart: hybrid search, contextual indexing, reranking, checked citations and a retrieval benchmark",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "repository": "github:thevladdo/rag-backend",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
-    "prestart": "IF exist uploads ( echo uploads exists ) ELSE ( mkdir uploads && echo uploads created)",
-    "start:rag": "node server/index.js",
-    "docker:build-docling": "docker build -t docling-ms ./docling-microservice",
-    "start:docling": "docker run --name docling-ms -p 8000:8000 docling-ms",
-    "docker:build-crawler": "docker build -t crawler-ms ./crawl-microservice",
-    "start:crawler": "docker run --name crawler-ms -p 8001:8001 crawler-ms",
-    "start": "npm run docker:build-docling && npm run docker:build-crawler && concurrently \"npm run start:docling\" \"npm run start:crawler\" \"npm run start:rag\""
+    "services": "docker compose up -d --wait",
+    "services:all": "docker compose --profile docling --profile crawler up -d --wait",
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "dev": "node --watch --env-file-if-exists=.env server/index.js",
+    "ingest": "node --env-file-if-exists=.env scripts/ingest.js",
+    "eval": "node --env-file-if-exists=.env eval/run.js",
+    "test": "node --test \"test/*.test.js\"",
+    "test:integration": "node --test \"test/integration/*.test.js\""
   },
   "dependencies": {
-    "@pinecone-database/pinecone": "^5.1.1",
-    "axios": "1.8.4",
-    "cheerio": "^1.0.0",
-    "cors": "^2.8.5",
-    "dotenv": "^16.4.7",
-    "express": "^4.21.2",
-    "form-data": "^4.0.2",
-    "fs": "^0.0.1-security",
-    "mammoth": "^1.9.0",
-    "multer": "^1.4.5-lts.2",
-    "openai": "^4.88.0",
-    "path": "^0.12.7",
-    "pdf-parse": "^1.1.1",
-    "pinecone-client": "^2.0.0"
-  },
-  "devDependencies": {
-    "concurrently": "^9.1.2"
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@qdrant/js-client-rest": "^1.21.0",
+    "express": "^5.3.0",
+    "marked": "^18.4.4",
+    "multer": "^2.5.0",
+    "openai": "^7.82.1"
   }
 }

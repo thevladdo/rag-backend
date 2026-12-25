@@ -1,0 +1,42 @@
+# npm run services       starts Qdrant, enough for .md and .txt files
+# npm run services:all   adds Docling (PDF, Office, HTML) and the web crawler
+#
+# Every port is bound to 127.0.0.1: none of these services is reachable from the network.
+
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.21.0
+    ports: ["127.0.0.1:6333:6333"]
+    volumes: ["qdrant:/qdrant/storage"]
+
+  docling:
+    profiles: [docling]
+    build: ./docling-microservice
+    ports: ["127.0.0.1:8000:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://localhost:8000/health')"]
+      start_period: 90s
+      interval: 5s
+
+  # The official image, because opening links chosen by a user is risky and its
+  # maintainers already block private addresses, redirects to them included.
+  crawler:
+    profiles: [crawler]
+    image: unclecode/crawl4ai:0.9.7
+    ports: ["127.0.0.1:11235:11235"]
+    environment:
+      CRAWL4AI_API_TOKEN: ${CRAWL4AI_API_TOKEN:-local-dev-token}
+    shm_size: 1gb
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  # Only if you do not have the Ollama app. On a Mac prefer the app: Docker cannot use the GPU there.
+  ollama:
+    profiles: [ollama]
+    image: ollama/ollama:0.40.26
+    ports: ["127.0.0.1:11434:11434"]
+    volumes: ["ollama:/root/.ollama"]
+
+volumes:
+  qdrant:
+  ollama:

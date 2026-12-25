@@ -1,0 +1,136 @@
+/* The lessons: a text to read, with dark stages where something can be played with. */
+
+main { grid-template-columns: minmax(220px, 280px) minmax(0, 1fr); }
+.top [aria-current] { background: var(--panel); }
+a { color: inherit; text-decoration-color: var(--meaning); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.brand { text-decoration: none; }
+
+/* How far you are */
+body::before { content: ''; position: fixed; inset: 0 0 auto; z-index: 2; height: 5px; background: var(--meaning-text); transform-origin: left; scale: 0 1; }
+
+/* Contents */
+
+.contents { position: sticky; top: 1.25rem; max-height: calc(100dvh - 2.5rem); overflow: auto; padding: 0.75rem; border-radius: 26px; background: var(--panel); }
+.contents ol { counter-reset: lesson; display: grid; gap: 0.125rem; }
+.contents a { display: block; padding: 0.625rem 0.875rem; border-radius: 14px; font-weight: 500; line-height: 1.35; text-decoration: none; transition: background 0.2s; }
+.contents a:hover { background: var(--sunk); }
+.contents a[aria-current] { background: var(--meaning); color: var(--ink); font-weight: 600; view-transition-name: here; }
+.contents ul { display: grid; margin: 0.25rem 0 0.75rem; }
+.contents ul a { padding: 0.3125rem 0.875rem 0.3125rem 1.625rem; font-size: 0.875rem; font-weight: 400; color: var(--soft); }
+.contents ul a:hover { color: var(--text); }
+
+/* The text */
+
+.lesson { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.125rem; padding: clamp(1.25rem, 5vw, 4rem); border-radius: 26px; background: var(--panel); font-size: 1.0938rem; line-height: 1.65; }
+.lesson > * { width: 100%; max-width: 44rem; margin-inline: auto; }
+.lesson > .play { max-width: 60rem; }
+.lesson h1 { margin-block: 0; font-size: clamp(2.25rem, 5vw, 4rem); font-weight: 300; line-height: 1.04; letter-spacing: -0.04em; text-wrap: balance; }
+.lesson h2 { margin-top: 2.25rem; font-size: 1.75rem; font-weight: 500; line-height: 1.2; letter-spacing: -0.02em; scroll-margin: 1.5rem; }
+.lesson h3 { margin-top: 0.75rem; font-size: 1.1875rem; font-weight: 600; }
+.lesson p, .lesson li { text-wrap: pretty; }
+.lesson :is(ul, ol) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; padding-left: 1.375rem; }
+.lesson ul { list-style: disc; }
+.lesson ol { list-style: decimal; }
+.lesson li::marker { color: var(--meaning-text); font-weight: 600; }
+.lesson li > * + :is(*, pre) { margin-top: 0.625rem; }
+.lesson code { padding: 0.125em 0.375em; border-radius: 6px; background: var(--sunk); font-size: 0.875em; overflow-wrap: anywhere; }
+.lesson pre { margin-block: 0; padding: 1rem 1.25rem; border-radius: 16px; background: var(--ink); color: #f3f1fa; font-size: 0.9375rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.lesson pre code { padding: 0; background: none; font-size: 0.9em; }
+.lesson blockquote { margin-block: 0; padding: 1.125rem 1.375rem; border-radius: 16px; background: var(--sunk); }
+.lesson .table { overflow: auto; }
+.lesson table { width: 100%; border-spacing: 0; font-size: 0.9688rem; line-height: 1.45; }
+.lesson th { text-align: left; font-weight: 600; }
+.lesson :is(th, td) { padding: 0.625rem 1.25rem 0.625rem 0; border-bottom: 1px solid var(--line); vertical-align: top; font-variant-numeric: tabular-nums; }
+.lesson :is(th, td):last-child { padding-right: 0; }
+.lesson img { display: block; width: 100%; height: auto; border-radius: 22px; }
+.lesson p:has(> img) { max-width: 60rem; }
+/* On GitHub the picture stands in for the part you can play with. Here the real one is enough. */
+.play:not(:empty) + p:has(> img) { display: none; }
+
+/* The last section is the exercises, the last paragraph is where to go next. */
+.lesson [id='try-it'] + ol { gap: 1rem; padding: 1.5rem 1.5rem 1.5rem 2.75rem; border-radius: 22px; background: var(--meaning); color: var(--ink); }
+.lesson [id='try-it'] + ol li::marker { color: inherit; }
+.lesson [id='try-it'] + ol a { text-decoration-color: currentColor; }
+.lesson [id='try-it'] + ol code { background: #ffffff73; }
+.lesson [id='try-it'] + ol pre code { background: none; }
+.lesson > p:last-child:has(> a:only-child) { margin-top: 1.5rem; font-size: 1.375rem; }
+
+.index > ol { counter-reset: lesson; gap: 0.75rem; max-width: 60rem; padding: 0; list-style: none; }
+.index > ol > li { counter-increment: lesson; position: relative; display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); padding: 1.375rem 1.5rem; border-radius: 22px; background: var(--sunk); transition: background 0.3s, color 0.3s, translate 0.45s var(--spring); }
+.index > ol > li::before { content: counter(lesson); grid-row: span 3; font-size: 3.25rem; font-weight: 300; line-height: 1; letter-spacing: -0.04em; color: var(--meaning-text); }
+.index > ol > li:hover { background: var(--meaning); color: var(--ink); translate: 8px 0; }
+.index > ol > li:hover::before { color: inherit; }
+.index > ol > li > p:first-child > a { font-size: 1.375rem; font-weight: 600; letter-spacing: -0.01em; text-decoration: none; }
+.index > ol > li > p:first-child > a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.index > ol > li > p { margin: 0; }
+
+/* The stages */
+
+.play { --line: #3b384a; --panel: var(--ink); display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; margin-block: 0.75rem; padding: clamp(1.125rem, 3vw, 2rem); border-radius: 26px; background: var(--ink); color: #f3f1fa; color-scheme: dark; font-size: 1rem; line-height: 1.5; }
+.play small, .field-block span { font-size: 0.8125rem; color: var(--soft); }
+.play .dials { padding: 0; }
+.play .fusion { max-height: 380px; }
+.play .passage { margin: 0; background: #2a2835; }
+.play h3 { margin: 0; font-size: 1rem; }
+.play .row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.play .switch { margin-right: 1rem; }
+.play mark { padding: 0.05em 0.1em; margin: 0 -0.1em; border-radius: 4px; background: var(--words); color: var(--ink); }
+.halves { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 1.25rem; align-items: start; }
+.field-block { display: grid; gap: 0.375rem; }
+.field-block textarea { font-size: 0.9375rem; }
+.chip { background: #2a2835; color: #f3f1fa; }
+button.chip { justify-self: start; min-height: 44px; font-size: 0.9375rem; font-weight: 500; }
+button.chip:hover { background: var(--meaning); color: var(--ink); }
+.checks { display: grid; gap: 0.5rem; }
+
+.pieces { display: grid; gap: 0.625rem; max-height: 480px; overflow: auto; }
+.pieces article { display: grid; gap: 0.25rem; padding: 0.875rem 1.125rem; border-radius: 14px; background: #fff; color: var(--ink); color-scheme: light; }
+.pieces p { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.875rem; line-height: 1.45; }
+
+.lesson .bars { display: grid; gap: 0.875rem; padding: 0; list-style: none; }
+.bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.375rem 1rem; }
+.bar b { font-weight: 500; font-variant-numeric: tabular-nums; }
+.bar i { grid-column: 1 / -1; height: 14px; background: repeating-linear-gradient(90deg, #0000 0 2px, var(--ink) 2px 6px), linear-gradient(90deg, var(--meaning) calc(var(--share) * 100%), var(--line) 0); transition: --share 0.5s var(--swift); }
+@property --share { syntax: '<number>'; inherits: true; initial-value: 0; }
+
+.compass { width: 100%; max-height: 300px; }
+.compass line { stroke: #5b566e; stroke-width: 2; }
+.compass circle { fill: #2a2835; }
+.compass text { fill: #f3f1fa; font-size: 12px; font-weight: 600; }
+.compass .near line { stroke: var(--meaning); stroke-width: 3; }
+.compass .question line { stroke: var(--words); stroke-width: 3; }
+.compass .near circle { fill: var(--meaning); }
+.compass .question circle { fill: var(--words); }
+.compass :is(.near, .question) text { fill: var(--ink); }
+
+.indexed { display: grid; align-content: start; gap: 0.5rem; padding: 1.125rem; border-radius: 18px; background: #2a2835; }
+.indexed .added { padding: 0.5rem 0.75rem; border-radius: 10px; background: #3b384a; white-space: pre-line; font-size: 0.9375rem; animation: added 0.45s var(--spring); }
+@keyframes added { from { opacity: 0; translate: 0 -10px; } }
+
+.numbers { display: flex; flex-wrap: wrap; gap: 1rem 2.75rem; }
+.numbers div { display: flex; flex-direction: column; }
+.numbers dd { font-size: clamp(1.875rem, 4vw, 2.75rem); font-weight: 300; line-height: 1.05; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
+.numbers dt { font-size: 0.875rem; color: var(--soft); }
+
+.places { display: grid; grid-template-columns: repeat(auto-fit, minmax(58px, 1fr)); gap: 0.5rem; }
+.place { height: 150px; padding: 0 0 0.75rem; display: grid; align-items: end; border-radius: 14px; background: linear-gradient(0deg, var(--meaning) calc(15% + var(--share) * 85%), #2a2835 0); color: var(--ink); transition: --share 0.45s var(--swift), scale 0.35s var(--spring); }
+.place:hover { background: linear-gradient(0deg, #cbbeff calc(15% + var(--share) * 85%), #3b384a 0); }
+.place.lost { background: #2a2835; color: var(--words); }
+
+@media (max-width: 860px) {
+  main { grid-template-columns: minmax(0, 1fr); }
+  .contents { position: static; padding: 0.375rem; }
+  .contents ol { display: flex; overflow: auto; }
+  .contents ul { display: none; }
+  .contents a { white-space: nowrap; }
+  .index > ol > li { grid-template-columns: 3rem minmax(0, 1fr); padding: 1.125rem; }
+  .index > ol > li::before { font-size: 2.25rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  body::before { animation: read linear; animation-timeline: scroll(); }
+  .play, .lesson p:has(> img) { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 45%; }
+}
+@keyframes read { from { scale: 0 1; } to { scale: 1 1; } }
+@keyframes rise { from { opacity: 0; translate: 0 48px; } }

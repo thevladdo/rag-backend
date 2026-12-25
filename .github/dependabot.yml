@@ -1,0 +1,33 @@
+# One pull request a month for each ecosystem, instead of one for each package.
+# Security fixes do not wait for the month, and are grouped too.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: monthly }
+    groups:
+      npm: { patterns: ["*"] }
+      npm-security: { applies-to: security-updates, patterns: ["*"] }
+
+  - package-ecosystem: pip
+    directory: /docling-microservice
+    schedule: { interval: monthly }
+    groups:
+      python: { patterns: ["*"] }
+      python-security: { applies-to: security-updates, patterns: ["*"] }
+
+  - package-ecosystem: docker
+    directory: /docling-microservice
+    schedule: { interval: monthly }
+
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule: { interval: monthly }
+    groups:
+      services: { patterns: ["*"] }
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    groups:
+      actions: { patterns: ["*"] }
