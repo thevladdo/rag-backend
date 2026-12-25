@@ -322,6 +322,32 @@ function luck() {
   ];
 }
 
+/* On a phone the contents are a row to slide: see .contents in lessons.css */
+
+const row = document.querySelector('.contents ol');
+const items = [...row.querySelectorAll(':scope > li > a')];
+
+function measureRow() {
+  const ends = row.getBoundingClientRect();
+  const places = items.map((item) => item.getBoundingClientRect());
+  items.forEach((item, i) => {
+    item.style.setProperty('--left', `${places[i].left - ends.left}px`);
+    item.style.setProperty('--right', `${ends.right - places[i].right}px`);
+  });
+}
+
+function showCurrent() {
+  const here = items.find((item) => item.ariaCurrent)?.getBoundingClientRect();
+  const ends = row.getBoundingClientRect();
+  if (here) row.scrollLeft += here.left + here.width / 2 - ends.left - ends.width / 2;
+  measureRow();
+}
+
+row.addEventListener('scroll', measureRow, { passive: true });
+addEventListener('resize', measureRow);
+showCurrent();
+document.fonts.ready.then(showCurrent); // the words change width with their font
+
 const plays = { cut, meaning, words, ranking: rankingDemo, context, cost, check, metrics, luck, next: nextGame, walk: walkGame, hidden: hiddenGame, hostile: hostileGame, cases: caseGame, faults: faultLab };
 
 for (const place of document.querySelectorAll('[data-play]')) withGuess(place, place.dataset.play, plays[place.dataset.play]);

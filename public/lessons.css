@@ -236,10 +236,28 @@ button.chip:hover { background: var(--meaning); color: var(--ink); }
 
 @media (max-width: 860px) {
   main { grid-template-columns: minmax(0, 1fr); }
-  .contents { position: static; padding: 0.375rem; }
-  .contents ol { display: flex; overflow: auto; }
+  /* One row to slide. The row has round ends, and an item takes their shape as it gets close:
+     public/lessons.js says how far it is from each. What goes past an end fades out. */
+  .contents { position: static; padding: 0.375rem; border-radius: 28px; }
+  .contents ol { counter-reset: lesson -1; display: flex; border-radius: 22px; overflow: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
   .contents ul { display: none; }
-  .contents a { white-space: nowrap; }
+  .contents a {
+    --round-left: calc(14px + clamp(0px, (48px - var(--left, 48px)) / 6, 8px));
+    --round-right: calc(14px + clamp(0px, (48px - var(--right, 48px)) / 6, 8px));
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0 1rem;
+    border-radius: var(--round-left) var(--round-right) var(--round-right) var(--round-left);
+    white-space: nowrap;
+  }
+  .contents a:not([aria-current]) {
+    --past-left: max(0px, -1 * var(--left, 0px));
+    --past-right: max(0px, -1 * var(--right, 0px));
+    mask: linear-gradient(90deg, #0000 var(--past-left), #000 calc(var(--past-left) + min(var(--past-left), 28px)), #000 calc(100% - var(--past-right) - min(var(--past-right), 28px)), #0000 calc(100% - var(--past-right)));
+  }
+  .contents ol > li:nth-child(-n + 10) > a::before { counter-increment: lesson; content: counter(lesson); opacity: 0.7; font-weight: 600; font-variant-numeric: tabular-nums; }
   .index > ol > li { grid-template-columns: 3rem minmax(0, 1fr); padding: 1.125rem; }
   .index > ol > li::before { font-size: 2.25rem; }
   .rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }

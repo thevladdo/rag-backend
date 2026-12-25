@@ -521,7 +521,7 @@ menu { display: flex; justify-content: flex-end; gap: 0.5rem; }
 }
 
 @media (max-width: 480px) {
-  .brand span, .top :is([data-open-how], [href$='#how']) { display: none; }
+  .brand span, .top [href$='#how'] { display: none; }
 }
 
 /* Going from the page to the lessons and back is one soft change instead of a flash. */
