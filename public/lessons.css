@@ -165,6 +165,8 @@ button.chip:hover { background: var(--meaning); color: var(--ink); }
 
 #notebook output { display: grid; place-items: center; min-width: 24px; height: 24px; padding: 0 0.375rem; border-radius: 12px; background: var(--meaning); color: var(--ink); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
 .notebook[open] { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; max-height: calc(100dvh - 2rem); overflow: auto; }
+.notebook header { position: sticky; z-index: 1; top: -1.5rem; display: flex; align-items: center; justify-content: space-between; margin: -1.5rem -1.5rem -0.75rem; padding: 0.75rem 0.75rem 0.5rem 1.5rem; background: var(--panel); }
+.notebook header path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .notebook menu { flex-wrap: wrap; }
 .notebook section { display: grid; gap: 0.625rem; }
 .notebook h3 { font-size: 1.125rem; }
@@ -257,7 +259,7 @@ button.chip:hover { background: var(--meaning); color: var(--ink); }
   /* One row to slide. The row has round ends, and an item takes their shape as it gets close:
      public/lessons.js says how far it is from each. What goes past an end fades out. */
   .contents { top: 0.75rem; z-index: 2; flex: none; padding: 0.375rem; border-radius: 28px; transition: box-shadow 0.3s; }
-  [data-scrolled] .contents { box-shadow: 0 0 0 1px var(--line), 0 8px 28px #17151f38; }
+  [data-scrolled] .contents { box-shadow: 0 0 0 1px var(--line), 0 3px 12px #17151f38; }
   .contents ol { counter-reset: lesson -1; display: flex; border-radius: 22px; overflow: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
   .contents ul { display: none; }
   .contents a {

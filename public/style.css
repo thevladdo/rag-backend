@@ -424,18 +424,19 @@ menu { display: flex; justify-content: flex-end; gap: 0.5rem; }
 
 .install, .to-top { display: none; }
 @media (pointer: coarse) and (max-width: 600px), (pointer: coarse) and (max-height: 500px) {
-  .install, .to-top { position: fixed; z-index: 3; bottom: 1rem; display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 26px; box-shadow: 0 8px 28px #17151f52; transition: scale 0.35s var(--spring), opacity 0.4s, translate 0.7s var(--spring), visibility 0.4s; }
-  .install { left: 50%; gap: 0.625rem; padding: 0 1.375rem 0 1.125rem; white-space: nowrap; translate: -50% 0; }
-  [data-scrolled] .install { translate: calc(1rem - 50vw) 0; }
-  [data-intro] .install { opacity: 0; translate: -50% 90px; }
-  @starting-style { .install { opacity: 0; translate: -50% 90px; } }
+  :root { --lift: 0 3px 12px #17151f66; } /* ends above the edge of the page, where Safari would cut it */
+  .install, .to-top { position: fixed; z-index: 3; bottom: 1rem; display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 26px; box-shadow: var(--lift); transition: scale 0.35s var(--spring), opacity 0.4s, translate 0.7s var(--spring), visibility 0.4s; }
+  .install { inset-inline: 0; width: fit-content; margin-inline: auto; gap: 0.625rem; padding: 0 1.375rem 0 1.125rem; white-space: nowrap; }
+  [data-scrolled] .install { margin-left: 1rem; }
+  [data-intro] .install { opacity: 0; translate: 0 90px; }
+  @starting-style { .install { opacity: 0; translate: 0 90px; } }
   .to-top { right: 1rem; width: 52px; padding: 0; }
   :root:not([data-scrolled]) .to-top { visibility: hidden; opacity: 0; translate: 0 90px; }
   body .credits { margin-bottom: 5.25rem; }
 
   @media (display-mode: standalone) {
     .top { position: relative; z-index: 3; }
-    [data-scrolled] #notebook { position: fixed; left: 1rem; bottom: 1rem; min-height: 52px; padding: 0 1rem 0 1.25rem; border-radius: 26px; background: var(--button); color: var(--on-button); box-shadow: 0 8px 28px #17151f52; }
+    [data-scrolled] #notebook { position: fixed; left: 1rem; bottom: 1rem; min-height: 52px; padding: 0 1rem 0 1.25rem; border-radius: 26px; background: var(--button); color: var(--on-button); box-shadow: var(--lift); }
     [data-scrolled] #notebook output { background: var(--on-button); color: var(--button); }
   }
 }

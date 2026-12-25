@@ -15,7 +15,8 @@ const still = matchMedia('(prefers-reduced-motion: reduce)');
 /** One colour per document. */
 export const coloursOf = (points) => new Map([...new Set(points.map((p) => p.source))].sort().map((s, i) => [s, PALETTE[i % PALETTE.length]]));
 
-export function createMap(canvas, tip) {
+/** `caption`, if there is one, is the text at the bottom of the canvas: the dots stay above it. */
+export function createMap(canvas, tip, caption) {
   const context = canvas.getContext('2d');
   const camera = { x: 0, y: 0, zoom: 1 };
   let aim = { x: 0, y: 0, zoom: 1 };
@@ -25,12 +26,13 @@ export function createMap(canvas, tip) {
   let thinkingSince = 0;
   let running = false;
   let last = 0;
+  let floor = 72;
 
   const size = () => ({ width: canvas.clientWidth, height: canvas.clientHeight });
 
   function edges() {
     const { width, height } = size();
-    return { width, height, margin: { x: Math.min(110, width * 0.1), top: 96, bottom: 72 } };
+    return { width, height, margin: { x: Math.min(110, width * 0.1), top: 96, bottom: floor } };
   }
 
   function place(x, y) {
@@ -66,6 +68,8 @@ export function createMap(canvas, tip) {
     };
 
     for (const key of ['x', 'y', 'zoom']) camera[key] = drift(camera[key], aim[key], 3.2);
+
+    if (caption) floor = drift(floor, Math.max(72, height - caption.offsetTop + 16), 4.5);
 
     const wave = thinkingSince ? (((now - thinkingSince) / 1700) % 1) * Math.hypot(width, height) * 0.62 : 0;
     const labels = [];
@@ -151,7 +155,9 @@ export function createMap(canvas, tip) {
     tip.hidden = true;
     wake();
   });
-  new ResizeObserver(wake).observe(canvas);
+  const resized = new ResizeObserver(wake);
+  resized.observe(canvas);
+  if (caption) resized.observe(caption);
 
   return {
     colourOf: (source) => colours.get(source) ?? PALETTE[6],

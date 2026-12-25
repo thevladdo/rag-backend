@@ -7,7 +7,7 @@ import { dial, DIALS, el, format, passageCard, revealWords, rise, typeIn } from 
 
 const $ = (id) => document.getElementById(id);
 const still = matchMedia('(prefers-reduced-motion: reduce)');
-const map = createMap($('map'), $('tip'));
+const map = createMap($('map'), $('tip'), $('caption'));
 let documents = [];
 const recorded = 'recorded' in document.documentElement.dataset ? await import('./recorded.js') : null; // the online version
 let dots = 0; // on the map, which draws a sample when the chunks are too many

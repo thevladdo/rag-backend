@@ -1,6 +1,6 @@
 // What a student guessed and wrote, kept in this browser. It leaves only as a file they download.
 
-import { el, rise } from './view.js';
+import { el, rise, svg } from './view.js';
 
 const KEY = 'rag-notebook';
 const empty = () => ({ name: '', guesses: {}, notes: {} });
@@ -47,6 +47,8 @@ function download() {
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
+const cross = svg('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' });
+cross.append(svg('path', { d: 'M6 6l12 12M18 6L6 18' }));
 const dialog = el('dialog', { className: 'notebook', ariaLabel: 'Your notebook' });
 document.body.append(dialog);
 
@@ -84,11 +86,11 @@ function open() {
     location.reload(); // the games go back to asking
   }
   dialog.replaceChildren(
-    el('h2', { textContent: 'Your notebook' }),
+    el('header', {}, el('h2', { textContent: 'Your notebook' }), el('button', { type: 'button', className: 'quiet square', ariaLabel: 'Close', on: { click: () => dialog.close() } }, cross)),
     el('p', { textContent: 'Every guess you make ends up here, the wrong ones too: those are the ones worth reading again. It stays in this browser, and nobody sees it until you hand over the file.' }),
     el('label', { className: 'field-block' }, el('span', { textContent: 'Your name' }), name),
     ...sheets,
-    el('menu', {}, erase, el('button', { type: 'button', className: 'quiet', textContent: 'Close', on: { click: () => dialog.close() } }), el('button', { type: 'button', textContent: 'Download it', on: { click: download } })),
+    el('menu', {}, erase, el('button', { type: 'button', textContent: 'Download it', on: { click: download } })),
   );
   dialog.showModal();
   rise([...dialog.children]);
