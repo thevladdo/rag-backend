@@ -194,25 +194,9 @@ One limit is easy to miss. With less than 24 GB of video memory, Ollama gives a 
 
 ## Under the hood
 
-```mermaid
-flowchart LR
-  subgraph Preparation
-    A[File or web page] --> B[Markdown] --> C[Chunks]
-    C -. large collections .-> D[Line of context] -.-> E
-    C --> E[Two vectors per chunk] --> F[(Qdrant)]
-  end
-  subgraph Question
-    G[Question] --> H{Strategy}
-    H --> I[Search by meaning]
-    H --> J[Search by exact words]
-    I --> K[Merge rankings]
-    J --> K
-    K -. optional .-> L[Rerank] -.-> M
-    K --> M[Answer with citations] --> N[Checks]
-  end
-  F --> I
-  F --> J
-```
+![How it works. Before, once for each document: a file or a page becomes Markdown, then chunks, then, for large collections, chunks with a line of context, then two vectors for each chunk, stored in Qdrant. Then, for every question: the strategy decides how much to search, two searches in Qdrant run by meaning and by exact words, the two rankings are merged, an optional rerank follows, and the answer with its citations goes through the checks.](docs/images/under-the-hood.svg)
+
+The dashed steps run only when they are needed: the line of context for large collections, the rerank when you turn it on.
 
 | Step | File | Lesson |
 | --- | --- | --- |
