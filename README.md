@@ -26,7 +26,7 @@
 
 RAG stands for retrieval-augmented generation: before a language model answers, the program looks up the relevant passages in your documents and puts them in the prompt.
 
-The [online version](https://thevladdo.github.io/rag-backend/) has the lessons, the games and twelve questions with their recorded answers. There is nothing to install and it works on a phone. To ask about your own documents you need the whole program, and there are three ways in:
+The [online version](https://thevladdo.github.io/rag-backend/) has the lessons, the games and twelve questions with their recorded answers. There is nothing to install and it works on a phone. If you want it there for good, a button at the bottom of the page explains how to install it as an app on iPhone and Android, and from then on it opens without the internet too. To ask about your own documents you need the whole program, and there are three ways in:
 
 - **Use it as an app.** Upload your documents and ask.
 - **Take it apart as code.** About 1,000 lines of plain JavaScript on the server, with no build step and no RAG framework.

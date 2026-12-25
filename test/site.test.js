@@ -56,3 +56,27 @@ test('every page of the online version can be found and shared', async (t) => {
     assert.ok(JSON.parse(read(/<script type="application\/ld\+json">(.+?)<\/script>/))['@graph'].length);
   }
 });
+
+// One missing file is enough: the phone would refuse the whole download, and nothing would work offline.
+test('the installed app has its icons, and keeps every page and all that a page asks for', async (t) => {
+  const folder = await mkdtemp(path.join(os.tmpdir(), 'rag-site-'));
+  t.after(() => rm(folder, { recursive: true }));
+  await buildSite(folder);
+
+  const { icons } = JSON.parse(await readFile(path.join(folder, 'app.webmanifest'), 'utf8'));
+  for (const { src } of icons) await access(path.join(folder, src));
+
+  const worker = await readFile(path.join(folder, 'sw.js'), 'utf8');
+  const fileOf = (address) => (path.extname(address) ? address : /(^|\/)$/.test(address) ? `${address}index.html` : `${address}.html`);
+  const kept = JSON.parse(worker.match(/^const FILES = (.+);$/m)[1]).map((address) => fileOf(address.replace('./', '')));
+  for (const file of kept) await access(path.join(folder, file));
+
+  for (const page of (await readdir(folder, { recursive: true })).filter((file) => file.endsWith('.html'))) {
+    assert.ok(kept.includes(page), `${page} would not open offline`);
+    const html = await readFile(path.join(folder, page), 'utf8');
+    for (const [, target] of html.matchAll(/<(?:script|img)[^>]* src="((?!https?:)[^"]+)"/g)) {
+      const file = path.join(path.dirname(page), target);
+      assert.ok(kept.includes(file), `${page} needs ${file}`);
+    }
+  }
+});

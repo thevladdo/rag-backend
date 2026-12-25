@@ -126,12 +126,13 @@ function graph(name, lessons, { title, description }) {
   ];
 }
 
-/** Puts in a page what others read about it. `name` is "home", "index" or a lesson. */
+/** Puts in a page what others read about it, and what makes it an app. `name` is "home", "index" or a lesson. */
 export function describe(html, name, lessons) {
   const page = name === 'home' ? HOME : { title: PAGES[name][0], description: PAGES[name][1] };
   const [title, description] = [escape(page.title), escape(page.description)];
   const url = urlOf(name);
   const image = `${SITE}share/${name}.jpg`;
+  const root = name === 'home' ? '' : '../';
   const data = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph(name, lessons, page) }).replaceAll('<', '\\u003c');
   const head = `<title>${title}${name === 'home' ? '' : ' | rag-backend'}</title>
     <meta name="description" content="${description}" />
@@ -141,7 +142,9 @@ export function describe(html, name, lessons) {
     <meta name="theme-color" content="#1d1b26" media="(prefers-color-scheme: dark)" />
     <link rel="canonical" href="${url}" />
     <link rel="alternate" type="text/markdown" href="${name === 'home' ? `${SITE}llms.txt` : `${SITE}lessons/${name}.md`}" />
-    <link rel="apple-touch-icon" href="${name === 'home' ? '' : '../'}share/icon.png" />
+    <link rel="apple-touch-icon" href="${root}share/icon.png" />
+    <link rel="manifest" href="${root}app.webmanifest" />
+    <script type="module" src="${root}install.js"></script>
     <meta property="og:type" content="${name === 'home' ? 'website' : 'article'}" />
     <meta property="og:site_name" content="rag-backend" />
     <meta property="og:locale" content="en_US" />

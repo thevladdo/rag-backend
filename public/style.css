@@ -419,10 +419,42 @@ menu { display: flex; justify-content: flex-end; gap: 0.5rem; }
 .terms { grid-column: 1 / -1; padding-top: 1.25rem; border-top: 1px solid #3b384a; font-size: 0.875rem; color: #a9a4bd; }
 @media (min-width: 1480px) { .credits { margin-inline: auto; } }
 
+/* The app: how to install it. The button is only for phones. */
+
+.install { display: none; }
+@media (pointer: coarse) and (max-width: 600px), (pointer: coarse) and (max-height: 500px) {
+  .install { position: fixed; z-index: 3; left: 50%; bottom: 1rem; display: flex; align-items: center; gap: 0.625rem; min-height: 52px; padding: 0 1.375rem 0 1.125rem; border-radius: 26px; box-shadow: 0 8px 28px #17151f52; white-space: nowrap; translate: -50% 0; transition: scale 0.35s var(--spring), opacity 0.4s, translate 0.7s var(--spring); }
+  [data-intro] .install { opacity: 0; translate: -50% 90px; }
+  @starting-style { .install { opacity: 0; translate: -50% 90px; } }
+  body:has(.install) .credits { margin-bottom: 5.25rem; }
+}
+.install svg, .install-steps svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.install-guide { width: min(440px, calc(100vw - 1rem)); max-height: calc(100dvh - 1rem); margin-bottom: 0.5rem; }
+.install-guide h2 { font-size: 1.75rem; font-weight: 400; line-height: 1.12; letter-spacing: -0.03em; text-wrap: balance; }
+.install-guide h2 + p { margin-top: 0.625rem; color: var(--soft); }
+.install-guide h3 { margin: 1.25rem 0 0.625rem; font-size: 1rem; font-weight: 600; }
+.phones { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.phones button { display: grid; justify-items: center; gap: 0.625rem; padding: 1rem 0 0.75rem; border-radius: 18px; background: var(--sunk); color: var(--text); }
+.phones button[aria-pressed='true'] { background: var(--meaning); color: var(--ink); }
+.phones svg { width: 60px; fill: #4a465c; }
+.phones .case { fill: var(--ink); stroke: #625d75; stroke-width: 2; }
+.phones .ours rect { fill: #3a3355; }
+.phones .ours { transform-box: fill-box; transform-origin: center; scale: 0; transition: scale 0.6s var(--spring) 0.1s; }
+.phones [aria-pressed='true'] .ours { scale: 1.25; }
+.install-steps { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.45s var(--swift); }
+.install-steps:has(li) { grid-template-rows: 1fr; }
+.install-steps > div { min-height: 0; overflow: hidden; }
+.install-steps button { width: 100%; margin-top: 1rem; }
+.install-steps button + p { margin-top: 0.75rem; font-size: 0.9375rem; color: var(--soft); }
+.install-steps li { display: flex; gap: 0.875rem; align-items: center; margin-top: 0.75rem; font-size: 0.9375rem; line-height: 1.4; }
+.install-steps svg { flex: none; width: 42px; height: 42px; padding: 9px; border-radius: 13px; background: var(--sunk); }
+.install-steps .dots { stroke-width: 3; }
+.install-guide menu { position: sticky; bottom: -1.5rem; justify-content: space-between; margin: 0.5rem -1.5rem -1.5rem; padding: 0.75rem 1.5rem 1.5rem; background: var(--panel); }
+
 /* The opening titles, only in the online version */
 
 [data-intro] { overflow: hidden; background: var(--ink); }
-[data-intro] body > :is(header, main, footer) { visibility: hidden; }
+[data-intro] body > :is(header, main, footer, .install) { visibility: hidden; }
 .intro { position: fixed; inset: 0; z-index: 10; background: var(--ink); color: #f3f1fa; overflow: hidden; }
 .intro canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .intro-words { position: absolute; inset: 0; display: grid; place-items: center; }

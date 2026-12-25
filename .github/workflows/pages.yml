@@ -5,7 +5,7 @@ name: Pages
 on:
   push:
     branches: [main]
-    paths: [public/**, docs/**, server/**, eval/score.js, scripts/build-site.js, scripts/seo.js, .github/workflows/pages.yml]
+    paths: [public/**, docs/**, server/**, eval/score.js, scripts/build-site.js, scripts/seo.js, scripts/offline.js, .github/workflows/pages.yml]
   workflow_dispatch:
 
 permissions:
