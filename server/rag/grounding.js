@@ -28,7 +28,7 @@ export function checkAnswer(answer, passages, question = '') {
 }
 
 // "11.4" and "11,4" are the same figure in two languages, "09:30" and "9:30" the same time.
-// shortcut: "1.14" also equals "11.4" here. Parse numbers by locale if that ever hides a mistake.
+// "1.14" also equals "11.4" here. Parse numbers by locale if that ever hides a mistake.
 function normalize(number) {
   return number.replace(/[.,:]/g, '').replace(/^0+(?=\d)/, '');
 }

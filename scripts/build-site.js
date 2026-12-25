@@ -15,7 +15,9 @@ export async function buildSite(folder) {
   await mkdir(path.join(folder, 'shared'));
   for (const file of SHARED) await cp(path.join(ROOT, file), path.join(folder, 'shared', path.basename(file)));
 
-  for (const { name } of await readLessons()) await writeFile(path.join(folder, 'lessons', `${name ?? 'index'}.html`), await renderLesson(name));
+  for (const { name } of await readLessons()) {
+    await writeFile(path.join(folder, 'lessons', `${name ?? 'index'}.html`), (await renderLesson(name)).replace('<html ', '<html data-online '));
+  }
 
   // This attribute tells app.js to read public/recorded/ instead of asking a server.
   const page = path.join(folder, 'index.html');

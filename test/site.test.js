@@ -27,3 +27,10 @@ test('in the online version every link, file and import exists, under any addres
     }
   }
 });
+
+test('the opening finds the row of the page that answers its question', async () => {
+  const { chunks, questions } = JSON.parse(await readFile(path.join(import.meta.dirname, '../public/recorded/questions.json'), 'utf8'));
+  const [{ question, replies }] = questions;
+  const rows = chunks[replies.search.passages[0].id].text.split('\n').filter((line) => line.startsWith('|')).slice(2);
+  assert.equal(rows.filter((row) => question.includes(row.split('|')[1].trim())).length, 1);
+});

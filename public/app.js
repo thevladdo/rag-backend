@@ -1,7 +1,8 @@
+import './footer.js';
 import { drawFusion } from './fusion.js';
 import { openHow } from './how.js';
 import { createMap } from './map.js';
-import { dial, DIALS, el, format, passageCard, revealWords, typeIn } from './view.js';
+import { dial, DIALS, el, format, passageCard, revealWords, rise, typeIn } from './view.js';
 
 const $ = (id) => document.getElementById(id);
 const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -28,12 +29,12 @@ const post = (path, body) =>
 
 const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
-async function refresh() {
+async function refresh(spot) {
   try {
     const [list, { points }] = await Promise.all([api('/api/documents'), api('/api/map')]);
     documents = list.documents;
     dots = points.length;
-    map.show(points);
+    map.show(points, spot);
     describeMap();
   } catch (error) {
     $('uploads').replaceChildren(el('p', { className: 'bad', textContent: error.message }));
@@ -366,7 +367,14 @@ async function pick(button, question, replies) {
 }
 
 if (recorded) setUpRecorded();
-refresh();
+addEventListener('hashchange', () => location.hash === '#intro' && location.reload()); // from the link in the footer
+if ('intro' in document.documentElement.dataset) {
+  const { playIntro } = await import('./intro.js');
+  const { spot, lift } = await playIntro(recorded);
+  await refresh(spot);
+  lift();
+  rise([$('counts'), $('caption'), ...$('documents').children], 0, 45);
+} else refresh();
 if (location.hash === '#how') {
   history.replaceState(null, '', location.pathname); // or every reload would open it again
   openHow();

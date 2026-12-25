@@ -40,6 +40,8 @@ body::before { content: ''; position: fixed; inset: 0 0 auto; z-index: 2; height
 .lesson .table { overflow: auto; }
 .lesson table { width: 100%; border-spacing: 0; font-size: 0.9688rem; line-height: 1.45; }
 .lesson th { text-align: left; font-weight: 600; }
+.lesson td code { white-space: nowrap; }
+.lesson table:has(td:nth-child(2) > code) th:nth-child(2) { white-space: nowrap; }
 .lesson :is(th, td) { padding: 0.625rem 1.25rem 0.625rem 0; border-bottom: 1px solid var(--line); vertical-align: top; font-variant-numeric: tabular-nums; }
 .lesson :is(th, td):last-child { padding-right: 0; }
 .lesson img { display: block; width: 100%; height: auto; border-radius: 22px; }

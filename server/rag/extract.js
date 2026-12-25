@@ -20,7 +20,7 @@ export async function fileToMarkdown(filename, bytes) {
 
   const form = new FormData();
   form.append('file', new Blob([bytes]), filename);
-  // shortcut: Node's fetch stops waiting after 5 minutes. Move conversion to a job queue for very long PDFs.
+  // Node's fetch stops waiting after 5 minutes. Move conversion to a job queue for very long PDFs.
   const response = await reach('Docling', 'It’s the program that turns PDF, Office and HTML files into text: start it with npm run services:all', () =>
     fetch(new URL('/convert', config.docling.url), { method: 'POST', body: form }),
   );

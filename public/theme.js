@@ -8,3 +8,14 @@ document.addEventListener('click', ({ target }) => {
   root.style.colorScheme = dark ? 'light' : 'dark';
   localStorage.setItem('theme', root.style.colorScheme);
 });
+
+// The opening titles of the online version, for who arrives from outside. Decided before the page
+// is drawn, or it would show for a moment first.
+if ('recorded' in root.dataset && location.hash === '#intro') {
+  history.replaceState(null, '', location.pathname);
+  root.dataset.intro = '';
+} else if ('recorded' in root.dataset && !location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const [{ type }] = performance.getEntriesByType('navigation');
+  const fromOurLessons = document.referrer.startsWith(new URL('lessons', location.href));
+  if (type === 'reload' || (type === 'navigate' && !fromOurLessons)) root.dataset.intro = '';
+}

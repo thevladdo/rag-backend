@@ -12,6 +12,9 @@ export const WORDS = '#ffa56b';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
+/** One colour per document. */
+export const coloursOf = (points) => new Map([...new Set(points.map((p) => p.source))].sort().map((s, i) => [s, PALETTE[i % PALETTE.length]]));
+
 export function createMap(canvas, tip) {
   const context = canvas.getContext('2d');
   const camera = { x: 0, y: 0, zoom: 1 };
@@ -25,13 +28,23 @@ export function createMap(canvas, tip) {
 
   const size = () => ({ width: canvas.clientWidth, height: canvas.clientHeight });
 
-  function place(x, y) {
+  function edges() {
     const { width, height } = size();
-    const margin = { x: Math.min(110, width * 0.1), top: 96, bottom: 72 };
+    return { width, height, margin: { x: Math.min(110, width * 0.1), top: 96, bottom: 72 } };
+  }
+
+  function place(x, y) {
+    const { width, height, margin } = edges();
     return {
       x: width / 2 + (x - camera.x) * camera.zoom * (width / 2 - margin.x),
       y: margin.top + (height - margin.top - margin.bottom) * (0.5 - ((y - camera.y) * camera.zoom) / 2),
     };
+  }
+
+  /** The opposite of place(), with the camera at rest. */
+  function unplace({ x, y, ...look }) {
+    const { width, height, margin } = edges();
+    return { ...look, x: (x - width / 2) / (width / 2 - margin.x), y: 1 - (2 * (y - margin.top)) / (height - margin.top - margin.bottom) };
   }
 
   function draw(now) {
@@ -143,12 +156,13 @@ export function createMap(canvas, tip) {
   return {
     colourOf: (source) => colours.get(source) ?? PALETTE[6],
 
-    show(points) {
-      colours = new Map([...new Set(points.map((p) => p.source))].sort().map((s, i) => [s, PALETTE[i % PALETTE.length]]));
+    /** `spot` gives the place on the canvas, in pixels, where a new dot starts from. */
+    show(points, spot) {
+      colours = coloursOf(points);
       const known = new Map(dots.map((dot) => [dot.id, dot]));
       const now = performance.now();
       dots = points.map((point, i) => {
-        const old = known.get(point.id);
+        const old = known.get(point.id) ?? (spot && unplace(spot(point.id)));
         const line = { x: -0.16 + ((i * 7) % 23) * 0.0146, y: 0.62 - (i % 11) * 0.124 };
         return {
           ...point,
@@ -157,7 +171,7 @@ export function createMap(canvas, tip) {
           radius: old?.radius ?? 0,
           alpha: old?.alpha ?? 0,
           colour: colours.get(point.source),
-          wakes: old ? 0 : now + 150 + (i % 11) * 60 + (i / points.length) * 350,
+          wakes: known.has(point.id) ? 0 : now + 150 + (i % 11) * 60 + (i / points.length) * 350,
           to: { x: point.x, y: point.y, radius: 0, alpha: 0 },
         };
       });

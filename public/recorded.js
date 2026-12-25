@@ -5,7 +5,7 @@ import { fuseRankings } from './shared/fuse.js';
 
 const { models, retrieval, limits, documents, points, chunks, questions } = await (await fetch('recorded/questions.json')).json();
 
-export { questions };
+export { chunks, points, questions };
 
 const paths = {
   '/api/documents': () => ({ documents }),

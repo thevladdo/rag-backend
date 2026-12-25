@@ -2,6 +2,7 @@
 // <!-- play: name -->. Everything under shared/ is the server's own code, and nothing here
 // calls a model.
 
+import './footer.js';
 import { chunkMarkdown } from './shared/chunk.js';
 import { checkAnswer } from './shared/grounding.js';
 import { score } from './shared/score.js';
