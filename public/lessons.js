@@ -3,6 +3,7 @@
 // calls a model.
 
 import './footer.js';
+import './dock.js';
 import { chunkMarkdown } from './shared/chunk.js';
 import { checkAnswer } from './shared/grounding.js';
 import { score } from './shared/score.js';

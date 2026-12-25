@@ -1,4 +1,5 @@
 import './footer.js';
+import './dock.js';
 import { drawFusion } from './fusion.js';
 import { openHow } from './how.js';
 import { createMap } from './map.js';
