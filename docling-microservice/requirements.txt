@@ -1,4 +1,4 @@
 docling[rapidocr]==2.159.2
-fastapi==0.170.2
+fastapi==0.170.3
 python-multipart==0.0.37
 uvicorn==0.58.0
